@@ -31,7 +31,9 @@ for (const [slug, entry] of Object.entries(map)) {
   if (!existsSync(file)) continue;
   written += 1;
   const text = readFileSync(file, 'utf8');
-  const commit = text.match(/^verified:\s*\n\s+commit:\s*["']?([0-9a-f]{7,40})/m)?.[1];
+  // Read `verified` from the front matter only, so examples in the page body do not count.
+  const front = text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
+  const commit = front.match(/^verified:\s*\n\s+commit:\s*["']?([0-9a-f]{7,40})/m)?.[1];
   if (!commit) { unverified.push(slug); continue; }
   try {
     git('cat-file', '-e', `${commit}^{commit}`);
