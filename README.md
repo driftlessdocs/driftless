@@ -30,8 +30,10 @@ Then open **Using Driftless** in the site, or install the plugin and run `/drift
 
 ```text
 /plugin marketplace add MitchStares/driftless
-/plugin install driftless
+/plugin install driftless@driftless
 ```
+
+This also installs the drawio-design and ste80-humanizer plugins. Plugin auto-update is off for community marketplaces. Turn it on in `/plugin` → **Marketplaces**, or update with `claude plugin update driftless@driftless`.
 
 ## Where things are
 
@@ -66,4 +68,12 @@ Any static host works: Cloudflare Pages, Netlify, Vercel, Azure Static Web Apps,
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). The bundled `ste80-humanizer` skill and the Geist fonts have their own licences. See [NOTICE.md](NOTICE.md).
+MIT. See [LICENSE](LICENSE). The vendored `ste80-humanizer` checker and the Geist fonts have their own licences. See [NOTICE.md](NOTICE.md).
+
+## Upstream plugins
+
+Driftless does not copy the drawio-design and ste80-humanizer skills. The marketplace lists them from their own repos, pinned to a tested version in `upstream.json`, and the driftless plugin depends on them. One install gets all three.
+
+Driftless copies only the prose checker (`vendor/ste80-humanizer/ste_check.py`), so that `npm run prose` and CI work without Claude Code.
+
+A weekly workflow (`.github/workflows/upstream-sync.yml`) moves the pins to the latest upstream versions, refreshes the checker, builds the site and opens one "Upstream sync" pull request. Run it by hand with `npm run upstream:sync`. `npm run upstream:check` also checks that the diagram palette covers drawio-design's colours.

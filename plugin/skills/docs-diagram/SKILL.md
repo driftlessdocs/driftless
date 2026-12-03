@@ -9,8 +9,7 @@ Diagrams are drawn with the **drawio-design** skill and exported by the docs rep
 
 ## Before you start
 
-- Check that the `drawio-design` skill is available. If it is not, tell the user to install it:
-  `/plugin marketplace add MitchStares/drawio-design` and then `/plugin install drawio-design`.
+- Check that the `drawio-design` skill is available. The driftless plugin depends on it, so it is normally installed. If it is not, tell the user to run `/plugin install drawio-design@driftless`.
 - `npm run diagrams` needs the draw.io desktop app. Set `DRAWIO` to its path if `drawio` is not on PATH.
 
 ## Make or change a diagram

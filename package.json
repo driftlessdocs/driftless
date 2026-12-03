@@ -19,7 +19,9 @@
     "diagrams": "node scripts/build-diagrams.mjs",
     "screenshots": "node scripts/capture.mjs",
     "clips": "node scripts/capture.mjs --clips",
-    "prose": "python3 -I plugin/skills/ste80-humanizer/scripts/ste_check.py",
+    "prose": "python3 -I vendor/ste80-humanizer/ste_check.py",
+    "upstream:check": "node scripts/upstream-sync.mjs",
+    "upstream:sync": "node scripts/upstream-sync.mjs --update",
     "check:sources": "node scripts/check-source-map.mjs",
     "check:drift": "node scripts/check-drift.mjs"
   },

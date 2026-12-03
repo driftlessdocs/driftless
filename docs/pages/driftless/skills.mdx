@@ -11,15 +11,24 @@ In Claude Code, run:
 
 ```text
 /plugin marketplace add MitchStares/driftless
-/plugin install driftless
+/plugin install driftless@driftless
 ```
 
-For diagrams, also install the drawio-design skill:
+The plugin depends on two other plugins, so Claude Code installs them too:
 
-```text
-/plugin marketplace add MitchStares/drawio-design
-/plugin install drawio-design
-```
+- [drawio-design](https://github.com/MitchStares/drawio-design) draws the diagrams.
+- [ste80-humanizer](https://github.com/Dodaios/ste80-humanizer) rewrites text in plain English.
+
+Both install from their own repos, at the version that Driftless was tested with.
+
+## Update
+
+Claude Code does not update community plugins on its own. To get updates, do one of these:
+
+- In `/plugin`, go to **Marketplaces**, select **driftless** and turn on auto-update.
+- Run `claude plugin update driftless@driftless`.
+
+The Driftless repo checks the two upstream plugins each week. When one has a new version, a pull request moves the pin, and a new Driftless plugin version follows.
 
 ## Skills
 
@@ -29,7 +38,7 @@ For diagrams, also install the drawio-design skill:
 | `docs-update` | Draft docs for a product pull request, finish them after the merge, or run the weekly sweep. |
 | `docs-diagram` | Create or change a draw.io diagram that follows the theme. |
 | `docs-capture` | Capture screenshots and short clips from a running copy of the app. |
-| `ste80-humanizer` | Rewrite text in plain, clear English. `npm run prose` runs its checker. |
+| `ste80-humanizer` | Rewrite text in plain, clear English. `npm run prose` runs a copy of its checker. |
 
 ## Use them from the product repo
 
@@ -43,4 +52,4 @@ Then run `/docs-update` on the pull request's branch. It decides if docs are nee
 
 ## Other agents
 
-The skills are plain Markdown files in `plugin/skills`. Other coding agents can read them as instructions.
+The Driftless skills are plain Markdown files in `plugin/skills`. Other coding agents can read them as instructions.

@@ -1,0 +1,24 @@
+{
+  "$comment": "Upstream plugins that Driftless depends on. scripts/upstream-sync.mjs reads this file, and the weekly upstream-sync workflow keeps it, .claude-plugin/marketplace.json and vendor/ up to date. Do not edit sha or version by hand: run npm run upstream:sync.",
+  "upstreams": {
+    "drawio-design": {
+      "repo": "MitchStares/drawio-design",
+      "track": "tag",
+      "ref": "v0.3.0",
+      "sha": "980162d60d5d87c0b67308e0fabfcd3ff7f24b1e",
+      "version": "0.3.0",
+      "styleGuide": "skills/drawio-design/references/style-guide.md"
+    },
+    "ste80-humanizer": {
+      "repo": "Dodaios/ste80-humanizer",
+      "track": "branch",
+      "ref": "main",
+      "sha": "dc94757522792c4af70371a81a01465a6079ec28",
+      "version": "4.1.0",
+      "vendor": {
+        "dir": "vendor/ste80-humanizer",
+        "files": ["scripts/ste_check.py", "LICENSE", "THIRD_PARTY_NOTICES.md"]
+      }
+    }
+  }
+}

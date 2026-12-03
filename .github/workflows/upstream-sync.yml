@@ -1,0 +1,49 @@
+# Weekly: moves the pins for drawio-design and ste80-humanizer to their latest upstream versions,
+# refreshes vendor/, builds the site, and opens or updates one "Upstream sync" pull request.
+#
+# Setup (once): Settings → Actions → General → allow GitHub Actions to create pull requests.
+# Pull requests opened with the default token do not start other workflows. To run the Build
+# check on them, add a SYNC_TOKEN secret: a fine-grained token with contents and pull-requests write.
+name: Upstream sync
+
+on:
+  schedule:
+    - cron: '0 8 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Move pins to the latest upstream versions
+        run: node scripts/upstream-sync.mjs --update
+      - name: Check the result
+        run: |
+          npm run build
+          python3 -I vendor/ste80-humanizer/ste_check.py --list-rules > /dev/null
+      - name: Read the report
+        id: report
+        run: echo "title=$(head -1 .upstream-report.md)" >> "$GITHUB_OUTPUT"
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.SYNC_TOKEN || github.token }}
+          branch: upstream-sync
+          delete-branch: true
+          commit-message: ${{ steps.report.outputs.title }}
+          title: ${{ steps.report.outputs.title }}
+          body-path: .upstream-report.md
+          add-paths: |
+            upstream.json
+            .claude-plugin/marketplace.json
+            plugin/.claude-plugin/plugin.json
+            vendor/**

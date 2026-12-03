@@ -5,3 +5,4 @@ public/fonts
 .DS_Store
 .env*
 .product
+.upstream-report.md

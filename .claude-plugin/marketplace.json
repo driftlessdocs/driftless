@@ -6,9 +6,23 @@
     {
       "name": "driftless",
       "source": "./plugin",
-      "description": "Set up docs for an app, keep them in step with pull requests, draw diagrams, capture screenshots and clips, and write in plain English.",
+      "description": "Set up docs for an app, keep them in step with pull requests, draw diagrams, and capture screenshots and clips.",
       "category": "documentation",
       "keywords": ["docs", "documentation", "astro", "drift", "screenshots", "diagrams"]
+    },
+    {
+      "name": "drawio-design",
+      "source": { "source": "github", "repo": "MitchStares/drawio-design", "ref": "v0.3.0", "sha": "980162d60d5d87c0b67308e0fabfcd3ff7f24b1e" },
+      "description": "Editorial diagrams as native, editable draw.io files. Upstream: MitchStares/drawio-design. Driftless installs it for docs-diagram.",
+      "category": "design",
+      "license": "MIT"
+    },
+    {
+      "name": "ste80-humanizer",
+      "source": { "source": "github", "repo": "Dodaios/ste80-humanizer", "ref": "main", "sha": "dc94757522792c4af70371a81a01465a6079ec28" },
+      "description": "Plain-English rewriting with the ASD-STE100 method. Upstream: Dodaios/ste80-humanizer. Driftless installs it for page writing.",
+      "category": "writing",
+      "license": "MIT"
     }
   ]
 }
