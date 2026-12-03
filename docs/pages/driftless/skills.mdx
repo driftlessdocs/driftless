@@ -1,0 +1,46 @@
+---
+title: Agent skills
+description: Install the Claude Code plugin and use each skill.
+---
+
+Driftless comes with a Claude Code plugin. Its skills write pages, keep them current, draw diagrams and capture images. They follow the rules in `STYLE-GUIDE.md`.
+
+## Install
+
+In Claude Code, run:
+
+```text
+/plugin marketplace add MitchStares/driftless
+/plugin install driftless
+```
+
+For diagrams, also install the drawio-design skill:
+
+```text
+/plugin marketplace add MitchStares/drawio-design
+/plugin install drawio-design
+```
+
+## Skills
+
+| Skill | Use it to |
+|---|---|
+| `driftless-init` | Read an app's code, propose the docs structure, and draft the first pages. |
+| `docs-update` | Draft docs for a product pull request, finish them after the merge, or run the weekly sweep. |
+| `docs-diagram` | Create or change a draw.io diagram that follows the theme. |
+| `docs-capture` | Capture screenshots and short clips from a running copy of the app. |
+| `ste80-humanizer` | Rewrite text in plain, clear English. `npm run prose` runs its checker. |
+
+## Use them from the product repo
+
+`docs-update` usually runs in the product repo, when a pull request is ready. To tell it where the docs are, add `.driftless.json` to the product repo root:
+
+```json
+{ "docsPath": "../my-docs" }
+```
+
+Then run `/docs-update` on the pull request's branch. It decides if docs are needed, drafts a docs pull request, and links the two.
+
+## Other agents
+
+The skills are plain Markdown files in `plugin/skills`. Other coding agents can read them as instructions.

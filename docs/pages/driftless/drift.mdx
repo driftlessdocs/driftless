@@ -1,0 +1,40 @@
+---
+title: How drift checks work
+description: Link pages to product code and find pages that went out of date.
+---
+
+Docs drift when the product changes and the page does not. Driftless finds drift by linking each page to the product files it describes.
+
+<Diagram name="docs-loop" alt="A product pull request goes to the docs-update skill, which opens a docs pull request. The docs pull request builds the docs site. Each week a drift check compares written pages with the product code and opens an issue for pages to review." />
+
+## The source map
+
+`docs/source-map.json` lists the product files behind each page:
+
+```json
+{
+  "pages": {
+    "get-started/quickstart": {
+      "type": "how-to",
+      "sources": ["README.md", "src/cli/init.ts"],
+      "visuals": ["screenshot: home"]
+    }
+  }
+}
+```
+
+`npm run check:sources` checks that every page has an entry and that every source file exists at `product.ref`.
+
+## The drift check
+
+Each written page has a `verified.commit`. `npm run check:drift` lists pages whose sources changed between that commit and `product.ref`. It also lists pages with no `verified` commit.
+
+Add `-- --issue` to keep one "Docs drift" GitHub issue up to date. `.github/workflows/drift.yml` runs this each Monday. If the product repo is private, add a `PRODUCT_REPO_TOKEN` secret with read access to it.
+
+## Fix drift
+
+- For each product pull request, run `/docs-update`. It drafts the docs change before the merge.
+- After the merge, run `/docs-update finish <number>`. It updates `verified.commit`.
+- Each week, run `/docs-update sweep` to fix the pages in the drift issue.
+
+These steps are advisory. A missing docs change never blocks a product merge.

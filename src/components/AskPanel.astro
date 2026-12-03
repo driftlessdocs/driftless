@@ -1,0 +1,25 @@
+---
+import Icon from './Icon.astro';
+import { ask, site } from '../lib/nav';
+---
+<aside class="ask-panel" id="ask-panel" aria-label={`Ask about ${site.name}`} hidden>
+  <header class="ask-head">
+    <strong><Icon name="sparkles" size={15} />Ask</strong>
+    {!ask.endpoint && <span class="tag">Preview</span>}
+    <button class="icon-btn" type="button" data-ask-close aria-label="Close Ask"><Icon name="x" size={17} /></button>
+  </header>
+  <div class="ask-log" data-ask-log aria-live="polite">
+    <div class="ask-empty" data-ask-empty>
+      <p>{ask.endpoint ? `Ask a question about ${site.name}.` : 'Ask is not connected yet. Select a question to see how an answer will look.'}</p>
+      <div class="ask-suggestions">
+        {ask.samples.map((s) => <button type="button" data-ask-sample={s.question}>{s.question}<Icon name="arrow-right" size={14} /></button>)}
+      </div>
+    </div>
+  </div>
+  <form class="ask-form" data-ask-form>
+    <label class="sr-only" for="ask-panel-input">Ask a question</label>
+    <input id="ask-panel-input" name="q" placeholder="Ask a question" autocomplete="off" />
+    <button type="submit" aria-label="Send question"><Icon name="arrow-up" size={15} /></button>
+  </form>
+</aside>
+<script type="application/json" id="ask-data" set:html={JSON.stringify({ endpoint: ask.endpoint ?? '', samples: ask.samples })} />

@@ -1,0 +1,7 @@
+---
+// Integration logos live in public/logos/<name>.svg. Add `mono` to the set for one-colour logos that should follow the theme.
+interface Props { name: string; size?: number }
+const { name, size = 24 } = Astro.props;
+const singleColour = new Set<string>([]);
+---
+<img class:list={['brand-logo', { 'brand-logo-mono': singleColour.has(name) }]} src={`/logos/${name}.svg`} alt="" width={size} height={size} loading="lazy" />

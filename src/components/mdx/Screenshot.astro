@@ -1,0 +1,13 @@
+---
+// Product images are public/product/<name>-<theme>.webp. Run `npm run screenshots` to capture them again.
+interface Props { name: string; alt: string; caption?: string; lead?: string }
+const { name, alt, caption, lead } = Astro.props;
+---
+<figure class="figure shot">
+  {lead && <p class="shot-lead">{lead}</p>}
+  <div class="shot-frame">
+    <img class="shot-light" src={`/product/${name}-light.webp`} alt={alt} width="1600" height="1000" loading="lazy" />
+    <img class="shot-dark" src={`/product/${name}-dark.webp`} alt={alt} width="1600" height="1000" loading="lazy" />
+  </div>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>

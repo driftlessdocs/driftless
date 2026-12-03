@@ -1,0 +1,68 @@
+---
+title: Screenshots and clips
+description: Capture product images and short clips from a running app.
+---
+
+Product images go out of date when the UI changes. Driftless captures them with a script, so you can take them all again in one command.
+
+## Screenshots
+
+List each screen in `driftless.config.ts`:
+
+```ts
+capture: {
+  appUrl: 'http://127.0.0.1:3000',
+  themes: ['light', 'dark'],
+  init: (theme) => localStorage.setItem('theme', theme),
+  views: [
+    { name: 'home', path: '/' },
+    { name: 'new-item', path: '/items', selector: '[role=dialog]',
+      prepare: async (page) => { await page.getByRole('button', { name: 'New item' }).click(); } },
+  ],
+  clips: [],
+},
+```
+
+Then run:
+
+```bash
+npx playwright install chromium   # once
+npm run screenshots
+```
+
+Each view gives `public/product/<name>-light.webp` and `<name>-dark.webp`. The page shows the image that matches the reader's theme:
+
+```mdx
+<Screenshot name="home" alt="The home page with three projects." />
+```
+
+## Clips
+
+A clip shows a short flow, such as a drag or a multi-step change. Write the steps with Playwright:
+
+```ts
+clips: [
+  { name: 'create-item', path: '/items', steps: async (page) => {
+      await page.getByRole('button', { name: 'New item' }).click();
+      await page.getByLabel('Name').fill('Quarterly report');
+      await page.waitForTimeout(400);
+      await page.getByRole('button', { name: 'Save' }).click();
+  } },
+],
+```
+
+```bash
+npm run clips            # .webm for the docs
+npm run clips -- --gif   # also a .gif, for READMEs and pull requests
+```
+
+Clips need `ffmpeg` to trim the page load and to make GIFs.
+
+```mdx
+<Clip name="create-item" alt="Creating an item called Quarterly report." />
+```
+
+## Rules
+
+- Use demo or seed data. Never show customer data, real names, keys or internal hostnames.
+- Keep a clip under 10 seconds.

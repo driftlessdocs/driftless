@@ -1,0 +1,24 @@
+---
+title: Deploy
+description: Publish the static site on a free host.
+---
+
+`npm run build` writes a static site to `dist/`. Any static host can serve it. Serve the site from the root of a domain or subdomain, such as `docs.example.com` or `my-docs.pages.dev`.
+
+| Host | Build command | Output folder |
+|---|---|---|
+| Cloudflare Pages | `npm run build` | `dist` |
+| Netlify | `npm run build` | `dist` |
+| Vercel | `npm run build` | `dist` |
+| Azure Static Web Apps | `npm run build` | `dist` |
+| GitHub Pages | `npm run build` | `dist` (with a custom domain) |
+
+Set the Node version to 24 on the host. Set `SITE_URL` to the public address of the site.
+
+## Internal docs
+
+For internal applications, put the static files behind your company sign-in. Examples are Cloudflare Access, Azure Static Web Apps with Entra ID, or an internal web server.
+
+## Checks on each pull request
+
+`.github/workflows/ci.yml` builds the site for each pull request, so a broken page cannot merge unseen.

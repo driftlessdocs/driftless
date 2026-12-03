@@ -1,0 +1,10 @@
+---
+import Icon from '../Icon.astro';
+interface Props { type?: 'note' | 'tip' | 'warning'; title?: string }
+const { type = 'note', title } = Astro.props;
+const meta = { note: ['info', 'Note'], tip: ['lightbulb', 'Tip'], warning: ['triangle-alert', 'Warning'] }[type];
+---
+<aside class="callout" data-type={type}>
+  <Icon name={meta[0]} size={16} />
+  <div><strong>{title ?? meta[1]}</strong><div class="callout-body"><slot /></div></div>
+</aside>

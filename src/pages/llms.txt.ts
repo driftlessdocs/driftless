@@ -1,0 +1,14 @@
+import type { APIRoute } from 'astro';
+import { href, pages, site, tabs } from '../lib/nav';
+
+export const GET: APIRoute = () => {
+  const sections = tabs.map((tab) => {
+    const lines = pages
+      .filter((p) => p.tab.id === tab.id)
+      .map((p) => `- [${p.title}](${href(p.slug)}.md): ${p.description}`);
+    return `## ${tab.title}\n\n${lines.join('\n')}`;
+  });
+  return new Response(`# ${site.docsTitle}\n\n${sections.join('\n\n')}\n`, {
+    headers: { 'content-type': 'text/plain; charset=utf-8' },
+  });
+};

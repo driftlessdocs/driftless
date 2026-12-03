@@ -1,0 +1,12 @@
+---
+// Labels are separated by "|". Each direct child is one panel, in the same order.
+interface Props { labels: string; plain?: boolean }
+const labels = Astro.props.labels.split('|').map((l) => l.trim());
+const { plain = false } = Astro.props;
+---
+<div class:list={['tabs', { 'tabs-plain': plain }]} data-tabs>
+  <div class="tab-list" role="tablist">
+    {labels.map((l, i) => <button type="button" role="tab" aria-selected={i === 0 ? 'true' : 'false'}>{l}</button>)}
+  </div>
+  <div class="tab-panels" data-panels><slot /></div>
+</div>

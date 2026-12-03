@@ -1,0 +1,52 @@
+---
+import BrandLogo from './BrandLogo.astro';
+import SiteLogo from './SiteLogo.astro';
+import Icon from './Icon.astro';
+import { homeHref, href, isSection, site, type FlatPage, type NavPage } from '../lib/nav';
+
+interface Props { page: FlatPage }
+const { page } = Astro.props;
+const active = (p: NavPage) => p.slug === page.slug;
+---
+<div class="nav-backdrop" data-nav-close hidden></div>
+<aside class="sidebar" id="sidebar" aria-label={`${page.tab.title} pages`}>
+  <div class="nav-theme">
+    <a class="nav-logo" href={homeHref} aria-label={`${site.docsTitle} home`}><SiteLogo /></a>
+    <div class="theme-switch" role="group" aria-label="Theme">
+      <button type="button" data-theme-mode="system" aria-label="Use system theme" aria-pressed="false"><Icon name="monitor" size={16} /></button>
+      <button type="button" data-theme-mode="light" aria-label="Use light theme" aria-pressed="false"><Icon name="sun" size={16} /></button>
+      <button type="button" data-theme-mode="dark" aria-label="Use dark theme" aria-pressed="false"><Icon name="moon" size={16} /></button>
+    </div>
+  </div>
+  <nav>
+    {page.tab.groups.map((group) => (
+      <section class="nav-group">
+        {group.title && <h2 class="nav-title">{group.title}</h2>}
+        <ul>
+          {group.items.map((item) => isSection(item) ? (
+            <li>
+              <details class="nav-section" open={item.items.some(active)}>
+                <summary class="nav-link">
+                  {item.icon && <Icon name={item.icon} />}<span>{item.title}</span><Icon name="chevron-right" size={14} class="nav-chevron" />
+                </summary>
+                <ul class="nav-sub">
+                  {item.items.map((p) => (
+                    <li><a class:list={['nav-link', { 'is-active': active(p) }]} href={href(p.slug)} aria-current={active(p) ? 'page' : undefined}><span>{p.title}</span></a></li>
+                  ))}
+                </ul>
+              </details>
+            </li>
+          ) : (
+            <li>
+              <a class:list={['nav-link', { 'is-active': active(item) }]} href={href(item.slug)} aria-current={active(item) ? 'page' : undefined}>
+                {item.method && <span class="method" data-method={item.method}>{item.method}</span>}
+                {item.logo && <BrandLogo name={item.logo} size={16} />}
+                {item.icon && <Icon name={item.icon} />}<span>{item.title}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+  </nav>
+</aside>

@@ -1,0 +1,54 @@
+---
+import Icon from './Icon.astro';
+import SiteLogo from './SiteLogo.astro';
+import { firstPage, homeHref, href, site, tabs, versions, type FlatPage } from '../lib/nav';
+
+interface Props { page: FlatPage }
+const { page } = Astro.props;
+const current = versions.find((v) => v.current) ?? versions[0];
+---
+<header class="site-header">
+  <div class="header-top">
+    <div class="header-start">
+      <button class="icon-btn menu-btn" type="button" data-nav-open aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><Icon name="menu" size={20} /></button>
+      <a class="logo" href={homeHref} aria-label={`${site.docsTitle} home`}><SiteLogo /></a>
+      <div class="menu version" data-menu>
+        <button class="version-btn" type="button" aria-expanded="false" aria-haspopup="true" aria-label={`Version ${current.label}`}>
+          <Icon name="layers" size={14} /><span>{current.label}</span><Icon name="chevron-down" size={14} />
+        </button>
+        <div class="menu-panel" data-menu-panel hidden>
+          {versions.map((v) => (
+            <a class="menu-item" href={homeHref} aria-current={v.current ? 'true' : undefined}>
+              <span class="menu-copy"><strong>{v.label}</strong><small>{v.note}</small></span>
+              {v.current && <Icon name="check" size={15} />}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="header-center">
+      <button class="pill search-pill" type="button" data-search-open aria-label="Search the docs">
+        <Icon name="search" size={15} /><span class="pill-label">Search or ask</span><kbd data-mod-key="K">Ctrl K</kbd>
+      </button>
+      <button class="pill ask-pill" type="button" data-ask-open aria-label={`Ask about ${site.name}`}>
+        <Icon name="sparkles" size={15} /><span class="pill-label">Ask</span><kbd data-mod-key="I">Ctrl I</kbd>
+      </button>
+    </div>
+
+    <div class="header-end">
+      {site.cta && <a class="btn-primary" href={site.cta.href}>{site.cta.label}<Icon name="chevron-right" size={15} /></a>}
+      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch colour theme">
+        <Icon name="sun" size={17} class="theme-sun" /><Icon name="moon" size={17} class="theme-moon" />
+      </button>
+    </div>
+  </div>
+
+  <nav class="header-tabs" aria-label="Documentation sections">
+    {tabs.map((t) => (
+      <a class:list={['tab', { 'is-active': t.id === page.tab.id }]} href={href(firstPage(t).slug)} aria-current={t.id === page.tab.id ? 'true' : undefined}>
+        <Icon name={t.icon} size={16} />{t.title}
+      </a>
+    ))}
+  </nav>
+</header>

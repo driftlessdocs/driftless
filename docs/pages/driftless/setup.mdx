@@ -1,0 +1,52 @@
+---
+title: Set up your site
+description: Name, logo, theme and the product repo.
+---
+
+Driftless keeps your settings in one file and your content in one folder. Framework code is in `src`, and you seldom need to change it.
+
+| Path | What it holds |
+|---|---|
+| `driftless.config.ts` | Site name, logo, versions, Ask, product repo, capture and diagram settings |
+| `docs/nav.ts` | Tabs, groups and pages |
+| `docs/pages/` | One `.mdx` file for each page |
+| `docs/diagrams/` | `.drawio` sources and their exported `.svg` files |
+| `docs/source-map.json` | The product files behind each page |
+| `public/brand/`, `public/product/`, `public/logos/` | Your logo, product images and clips, and integration logos |
+| `src/styles/tokens.css` | Theme colours for light and dark |
+| `STYLE-GUIDE.md` | How to write pages |
+
+## Start a new site
+
+<Steps>
+  <Step title="Copy the template">
+    On GitHub, select **Use this template**. Or clone the repo and start fresh history:
+
+    ```bash
+    git clone https://github.com/MitchStares/driftless my-docs
+    cd my-docs && rm -rf .git && git init
+    npm install
+    npm run dev
+    ```
+  </Step>
+  <Step title="Name the site">
+    In `driftless.config.ts`, set `site.name`, `site.docsTitle`, `site.website` and `site.home`. Remove `site.cta` to hide the header button.
+  </Step>
+  <Step title="Add your logo">
+    Put a light and a dark logo in `public/brand`. Set `site.logo` to their paths. Without a logo, the header shows the site name.
+  </Step>
+  <Step title="Set the theme">
+    Change the colours in `src/styles/tokens.css`. `--primary` sets buttons and selection. Each light value has a dark value under `[data-theme='dark']`.
+  </Step>
+  <Step title="Connect the product repo">
+    Set `product.repo`, `product.path` and `product.ref`. The drift checks and the agent skills read these.
+  </Step>
+</Steps>
+
+## Or let an agent do it
+
+Install the [agent skills](/driftless/skills), open Claude Code in your docs repo, and run `/driftless-init`. It reads your product code, proposes a structure, and fills in the config, the nav and the source map.
+
+## Remove this guide
+
+When you are ready, delete the "Using Driftless" tab in `docs/nav.ts` and the `docs/pages/driftless` folder.

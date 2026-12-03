@@ -1,0 +1,36 @@
+---
+title: Get an item
+description: Return one item by its ID.
+method: GET
+path: /v1/items/{id}
+requests:
+  - label: cURL
+    lang: bash
+    code: |
+      curl https://api.example.com/v1/items/42 \
+        --header 'Authorization: Bearer <api key>'
+  - label: JavaScript
+    lang: js
+    code: |
+      const res = await fetch('https://api.example.com/v1/items/42', {
+        headers: { Authorization: `Bearer ${apiKey}` },
+      });
+      const item = await res.json();
+responses:
+  - label: "200"
+    lang: json
+    code: |
+      { "id": "42", "name": "First item", "createdAt": "2026-01-15T09:30:00Z" }
+  - label: "404"
+    lang: json
+    code: |
+      { "error": "Item 42 does not exist" }
+---
+
+API pages put the request and response examples in the front matter. They show in the right column.
+
+## Path
+
+<Param name="id" type="string" location="path" required>
+  The ID of the item.
+</Param>

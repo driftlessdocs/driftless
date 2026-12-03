@@ -1,0 +1,5 @@
+---
+interface Props { cols?: 1 | 2 | 3 }
+const { cols = 2 } = Astro.props;
+---
+<div class="card-group" style={`--cols:${cols}`}><slot /></div>

@@ -1,0 +1,14 @@
+{
+  "name": "driftless",
+  "owner": { "name": "Mitchell Stares", "url": "https://github.com/MitchStares" },
+  "metadata": { "description": "Agent skills that write and maintain Driftless docs sites" },
+  "plugins": [
+    {
+      "name": "driftless",
+      "source": "./plugin",
+      "description": "Set up docs for an app, keep them in step with pull requests, draw diagrams, capture screenshots and clips, and write in plain English.",
+      "category": "documentation",
+      "keywords": ["docs", "documentation", "astro", "drift", "screenshots", "diagrams"]
+    }
+  ]
+}

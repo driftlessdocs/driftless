@@ -1,0 +1,111 @@
+// Types for driftless.config.ts and docs/nav.ts. Framework code: you do not need to edit this file.
+
+export type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
+
+export interface NavPage {
+  title: string;
+  /** Path of the page. The content file is docs/pages/<slug>.mdx. */
+  slug: string;
+  description: string;
+  /** A Lucide icon name: https://lucide.dev/icons */
+  icon?: string;
+  /** A logo in public/logos/<logo>.svg, for integration pages. */
+  logo?: string;
+  method?: HttpMethod;
+}
+export interface NavSection {
+  title: string;
+  icon?: string;
+  items: NavPage[];
+}
+export type NavItem = NavPage | NavSection;
+export interface NavGroup {
+  title?: string;
+  items: NavItem[];
+}
+export interface NavTab {
+  id: string;
+  title: string;
+  icon: string;
+  groups: NavGroup[];
+}
+
+export interface AskSample {
+  question: string;
+  answer: string[];
+  sources: { title: string; href: string }[];
+}
+
+export interface CaptureView {
+  /** Output name. Files are public/product/<name>-<theme>.webp. */
+  name: string;
+  /** Path on the app, added to appUrl. */
+  path: string;
+  /** Capture only this element instead of the whole viewport. */
+  selector?: string;
+  /** Steps to run after the page loads and before the capture. `page` is a Playwright page. */
+  prepare?: (page: any) => Promise<void>;
+}
+
+export interface CaptureClip {
+  /** Output name. Files are public/product/<name>-<theme>.webm (and .gif with --gif). */
+  name: string;
+  path: string;
+  /** The steps to record. Keep a clip under 10 seconds. */
+  steps: (page: any) => Promise<void>;
+}
+
+export interface DriftlessConfig {
+  site: {
+    /** Product name, used in the footer and the Ask panel. */
+    name: string;
+    /** Browser title suffix and llms.txt heading. */
+    docsTitle: string;
+    /** Product website, linked in the footer. Leave empty to hide the link. */
+    website?: string;
+    /** Primary button in the header. Leave out to hide it. */
+    cta?: { label: string; href: string };
+    /** Logos in public/brand. Leave out to show the site name as text. */
+    logo?: { light: string; dark: string; width?: number; height?: number };
+    /** Slug of the home page. "/" redirects here. */
+    home: string;
+    /** Footer copyright holder. Defaults to site.name. */
+    copyright?: string;
+    /** Banner text shown at the top of every page, for example "Unofficial docs". */
+    banner?: string;
+  };
+  /** Version switcher entries. One entry hides nothing; it shows the current version. */
+  versions: { id: string; label: string; note?: string; current?: boolean }[];
+  ask: {
+    /** POST endpoint that answers questions. Leave empty for preview mode (samples and search matches). */
+    endpoint?: string;
+    samples: AskSample[];
+  };
+  /** The product that these docs describe. Used by the drift checks and the agent skills. */
+  product: {
+    /** GitHub "owner/name" of the product repo. */
+    repo: string;
+    /** Local checkout of the product repo. Override with PRODUCT_REPO. */
+    path: string;
+    /** Git ref that the docs follow, for example "origin/main" or a release tag. Override with PRODUCT_REF. */
+    ref: string;
+  };
+  /** GitHub "owner/name" of this docs repo, for the drift issue. */
+  docsRepo: string;
+  capture: {
+    /** URL of a running copy of the product. Override with APP_URL. */
+    appUrl: string;
+    viewport: { width: number; height: number };
+    themes: ('light' | 'dark')[];
+    /** Runs in the page before each load, once per theme. Use it to set the app's theme or demo mode. */
+    init?: (theme: 'light' | 'dark') => void;
+    views: CaptureView[];
+    clips: CaptureClip[];
+  };
+  diagrams: {
+    /** Light-mode hex colour in a .drawio file → CSS custom property in src/styles/tokens.css. */
+    palette: Record<string, string>;
+    /** Stop the export on a colour outside the palette. When false, the colour is kept as drawn. */
+    strict: boolean;
+  };
+}

@@ -1,0 +1,27 @@
+---
+title: API overview
+description: Base URL, authentication and errors.
+---
+
+## Base URL
+
+```text
+https://api.example.com/v1
+```
+
+## Authentication
+
+Send your API key as a bearer token in the `Authorization` header.
+
+```bash
+curl https://api.example.com/v1/items/42 \
+  --header 'Authorization: Bearer <api key>'
+```
+
+## Errors
+
+| Status | Meaning |
+|---|---|
+| `400` | The request is not valid. The body says why. |
+| `401` | The key is missing or not valid. |
+| `404` | The item does not exist. |

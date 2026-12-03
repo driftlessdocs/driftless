@@ -1,0 +1,39 @@
+{
+  "name": "driftless",
+  "version": "0.1.0",
+  "description": "Docs that stay in step with your product. A static docs site with agent skills that update pages from pull requests, draw diagrams and capture screenshots.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "fonts": "node scripts/copy-fonts.mjs",
+    "predev": "node scripts/copy-fonts.mjs",
+    "dev": "astro dev --host 127.0.0.1 --port 4322",
+    "prebuild": "node scripts/copy-fonts.mjs",
+    "build": "astro build",
+    "preview": "astro preview --host 127.0.0.1 --port 4322",
+    "check": "astro check",
+    "diagrams": "node scripts/build-diagrams.mjs",
+    "screenshots": "node scripts/capture.mjs",
+    "clips": "node scripts/capture.mjs --clips",
+    "prose": "python3 -I plugin/skills/ste80-humanizer/scripts/ste_check.py",
+    "check:sources": "node scripts/check-source-map.mjs",
+    "check:drift": "node scripts/check-drift.mjs"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^8.1.6",
+    "astro": "^7.4.13",
+    "geist": "^1.9.2",
+    "lucide-static": "^1.75.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@types/node": "^26.6.6",
+    "playwright": "^1.65.2",
+    "sharp": "^0.35.5",
+    "typescript": "^6.0.3"
+  }
+}

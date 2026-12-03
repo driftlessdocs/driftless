@@ -1,0 +1,114 @@
+/* Driftless theme tokens. Change the values here to brand your docs.
+   --primary carries selection and primary actions. Status colours always sit with a word.
+   --d-* colours are for diagrams. The diagram export maps each palette colour in
+   driftless.config.ts to one of these, so one .drawio file serves light and dark. */
+
+@font-face { font-family: 'Geist'; src: url('/fonts/Geist-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('/fonts/GeistMono-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --paper: #f7f7f8;
+  --surface: #fcfcfd;
+  --surface-3: #f0f0f2;
+  --border: #e6e6ea;
+  --border-strong: #d2d2d8;
+  --text: #18181b;
+  --text-2: #52525b;
+  --text-3: #6b6b74;
+  --primary: #3b5bdb;
+  --primary-hover: #3249b8;
+  --on-primary: #ffffff;
+  --accent: #3b5bdb;
+  --accent-line: #b4c2f0;
+  --selected: #eef1fc;
+  --selected-text: #2a3f9e;
+  --ok: #2f7a46;
+  --warn: #8a590c;  --warn-soft: #fbf0db;  --warn-line: #eed9ad;
+  --note-line: #c9d4f2;
+  --tip-soft: #e1efdc;  --tip-line: #c5dfbf;
+  --shadow: 0 8px 24px rgb(24 24 27 / 10%), 0 1px 3px rgb(24 24 27 / 7%);
+  --overlay: rgb(16 16 20 / 38%);
+
+  --d-paper: #f5f5f5;
+  --d-paper-2: #ececec;
+  --d-card: #ffffff;
+  --d-ink: #2d3142;
+  --d-muted: #4f5d75;
+  --d-soft: #5a6580;
+  --d-rule: #bfc0c0;
+  --d-accent: #bf4520;
+  --d-link: #2e5aa8;
+
+  --code-bg: #f7f7f8;
+  --astro-code-foreground: #18181b;
+  --astro-code-background: #f7f7f8;
+  --astro-code-token-constant: #3249b8;
+  --astro-code-token-string: #2f7a46;
+  --astro-code-token-comment: #6b6b74;
+  --astro-code-token-keyword: #7a3fb0;
+  --astro-code-token-parameter: #52525b;
+  --astro-code-token-function: #3249b8;
+  --astro-code-token-string-expression: #2f7a46;
+  --astro-code-token-punctuation: #52525b;
+  --astro-code-token-link: #3249b8;
+
+  --font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius: 8px;
+  --radius-sm: 6px;
+  --header-h: 96px;
+  --sidebar-w: 300px;
+  --ease: cubic-bezier(.2, 0, 0, 1);
+  --fast: 120ms;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111114;
+  --paper: #18181c;
+  --surface: #18181c;
+  --surface-3: #222228;
+  --border: #2a2a31;
+  --border-strong: #3a3a43;
+  --text: #ededf0;
+  --text-2: #a8a8b3;
+  --text-3: #8f8f9a;
+  --primary: #8ea5ff;
+  --primary-hover: #a9bbff;
+  --on-primary: #10142a;
+  --accent: #8ea5ff;
+  --accent-line: #3a4a8a;
+  --selected: #1c2240;
+  --selected-text: #b4c3ff;
+  --ok: #8fd19e;
+  --warn: #f2c27a;  --warn-soft: #33280f;  --warn-line: #5a4719;
+  --note-line: #2e3a66;
+  --tip-soft: #1d3320;  --tip-line: #33553a;
+  --shadow: 0 8px 28px rgb(0 0 0 / 38%);
+  --overlay: rgb(0 0 0 / 60%);
+
+  --d-paper: #2d3142;
+  --d-paper-2: #393e53;
+  --d-card: #232634;
+  --d-ink: #f5f5f5;
+  --d-muted: #bfc0c0;
+  --d-soft: #949eb2;
+  --d-rule: #4a4f63;
+  --d-accent: #f08a59;
+  --d-link: #739fdf;
+
+  --code-bg: #16161a;
+  --astro-code-foreground: #ededf0;
+  --astro-code-background: #16161a;
+  --astro-code-token-constant: #a9bbff;
+  --astro-code-token-string: #8fd19e;
+  --astro-code-token-comment: #8f8f9a;
+  --astro-code-token-keyword: #d0a8ff;
+  --astro-code-token-parameter: #a8a8b3;
+  --astro-code-token-function: #a9bbff;
+  --astro-code-token-string-expression: #8fd19e;
+  --astro-code-token-punctuation: #a8a8b3;
+  --astro-code-token-link: #a9bbff;
+}

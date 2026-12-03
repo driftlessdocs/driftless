@@ -1,0 +1,13 @@
+---
+// The site logo from driftless.config.ts, or the site name as text when no logo is set.
+import { site } from '../lib/nav';
+const logo = site.logo;
+---
+{logo ? (
+  <>
+    <img class="logo-light" src={logo.light} alt={site.name} width={logo.width ?? 120} height={logo.height ?? 32} />
+    <img class="logo-dark" src={logo.dark} alt={site.name} width={logo.width ?? 120} height={logo.height ?? 32} />
+  </>
+) : (
+  <span class="logo-text">{site.name}</span>
+)}

@@ -1,0 +1,39 @@
+# Weekly check: lists written pages whose product sources changed since they were verified,
+# and keeps one "Docs drift" issue up to date. Fix the pages with `/docs-update sweep`.
+#
+# Setup: if the product repo is private, add a PRODUCT_REPO_TOKEN secret: a fine-grained token
+# with read access to its contents. A public product repo needs no secret.
+name: Docs drift
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Read the product repo from driftless.config.ts
+        id: product
+        run: node -e "import('./driftless.config.ts').then(({default:c}) => console.log('repo=' + c.product.repo))" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.product.outputs.repo }}
+          token: ${{ secrets.PRODUCT_REPO_TOKEN || github.token }}
+          path: .product
+          fetch-depth: 0
+      - name: Check for drift
+        env:
+          PRODUCT_REPO: .product
+          DOCS_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/check-drift.mjs --issue

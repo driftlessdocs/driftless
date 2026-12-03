@@ -1,0 +1,8 @@
+{
+  "name": "driftless",
+  "version": "0.1.0",
+  "description": "Agent skills for Driftless docs sites: set up, keep current, diagrams, screenshots and clips, plain-English writing.",
+  "author": { "name": "Mitchell Stares", "url": "https://github.com/MitchStares" },
+  "homepage": "https://github.com/MitchStares/driftless",
+  "license": "MIT"
+}

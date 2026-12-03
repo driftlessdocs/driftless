@@ -1,0 +1,17 @@
+---
+import BrandLogo from '../BrandLogo.astro';
+import Icon from '../Icon.astro';
+interface Props { title: string; href: string; logo?: string; icon?: string }
+const { title, href, logo, icon } = Astro.props;
+---
+{logo || icon ? (
+  <a class="card card-logo" href={href}>
+    {logo ? <BrandLogo name={logo} size={28} /> : <Icon name={icon!} size={28} class="card-icon" />}
+    <strong>{title}</strong>
+  </a>
+) : (
+  <a class="card" href={href}>
+    <strong>{title}<Icon name="arrow-right" size={14} /></strong>
+    <span><slot /></span>
+  </a>
+)}

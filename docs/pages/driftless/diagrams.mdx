@@ -1,0 +1,24 @@
+---
+title: Diagrams
+description: Draw editable draw.io diagrams that follow the theme.
+---
+
+Diagrams are draw.io files, so anyone can open and edit them. One file serves the light and the dark theme.
+
+<Diagram name="docs-loop" alt="A product pull request goes to the docs-update skill, which opens a docs pull request. The docs pull request builds the docs site. Each week a drift check compares written pages with the product code and opens an issue for pages to review." caption="An example diagram: docs/diagrams/docs-loop.drawio" />
+
+## How the theme works
+
+1. You draw with colours from the palette in `driftless.config.ts`.
+2. `npm run diagrams` exports each `docs/diagrams/*.drawio` file to SVG with the draw.io desktop app.
+3. The export changes each palette colour to a `--d-*` token from `src/styles/tokens.css`. The tokens have a light and a dark value.
+
+A colour outside the palette stays as drawn, and the export lists it. Set `diagrams.strict: true` to stop the export instead.
+
+## Draw with an agent
+
+The `docs-diagram` skill uses [drawio-design](https://github.com/MitchStares/drawio-design). It has 52 diagram types, a layout checker and brand profiles. Ask for the diagram in plain words, for example "draw how a request moves through the API".
+
+## Draw by hand
+
+Open the `.drawio` file in draw.io or diagrams.net. Use colours from the palette, then run `npm run diagrams -- <name>`.

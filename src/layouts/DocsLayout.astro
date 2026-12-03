@@ -1,0 +1,113 @@
+---
+import '../styles/tokens.css';
+import '../styles/layout.css';
+import '../styles/prose.css';
+import Header from '../components/Header.astro';
+import Sidebar from '../components/Sidebar.astro';
+import AskPanel from '../components/AskPanel.astro';
+import SearchDialog from '../components/SearchDialog.astro';
+import Icon from '../components/Icon.astro';
+import SiteLogo from '../components/SiteLogo.astro';
+import { firstPage, href, pages, site, tabs, type FlatPage } from '../lib/nav';
+
+interface Props {
+  page: FlatPage;
+  title: string;
+  description: string;
+  headings?: { depth: number; slug: string; text: string }[];
+  method?: string;
+  path?: string;
+  api?: boolean;
+}
+const { page, title, description, headings = [], method, path, api = false } = Astro.props;
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const index = pages.findIndex((p) => p.slug === page.slug);
+const prev = pages[index - 1];
+const next = pages[index + 1];
+const eyebrow = page.section ?? page.group;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`${title} | ${site.docsTitle}`}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <script is:inline>
+      (function () {
+        var d = document.documentElement, t = null;
+        d.classList.add('js');
+        try { t = localStorage.getItem('driftless-theme'); } catch (e) {}
+        d.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#content">Skip to content</a>
+    <Header page={page} />
+    <Sidebar page={page} />
+    <main class="main">
+      <div class:list={['page', { 'page-api': api }]}>
+        <div class="doc-col">
+          {site.banner && <p class="site-banner" role="note"><Icon name="info" size={15} />{site.banner}</p>}
+          <article id="content" data-pagefind-body>
+            <header class="doc-head">
+              {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+              <div class="doc-title-row">
+                <h1>{title}</h1>
+                <div class="split menu" data-menu>
+                  <button class="split-main" type="button" data-copy-page><Icon name="copy" size={14} /><span>Copy page</span></button>
+                  <button class="split-more" type="button" aria-expanded="false" aria-haspopup="true" aria-label="More page actions"><Icon name="chevron-down" size={14} /></button>
+                  <div class="menu-panel menu-right" data-menu-panel hidden>
+                    <button class="menu-item" type="button" data-copy-page><Icon name="copy" size={15} /><span class="menu-copy"><strong>Copy page</strong><small>Copy as Markdown</small></span></button>
+                    <a class="menu-item" href={`${href(page.slug)}.md`}><Icon name="file-text" size={15} /><span class="menu-copy"><strong>View as Markdown</strong><small>Open the plain text</small></span></a>
+                    <button class="menu-item" type="button" data-ask-page={title}><Icon name="sparkles" size={15} /><span class="menu-copy"><strong>Ask about this page</strong><small>Open Ask</small></span></button>
+                  </div>
+                </div>
+              </div>
+              <p class="lead">{description}</p>
+              {method && path && <p class="endpoint"><span class="method" data-method={method}>{method}</span><code>{path}</code></p>}
+            </header>
+            <div class="prose"><slot /></div>
+          </article>
+
+          <nav class="pager" aria-label="Previous and next page">
+            {prev ? <a href={href(prev.slug)}><small><Icon name="arrow-left" size={13} />Previous</small><strong>{prev.title}</strong></a> : <span></span>}
+            {next ? <a class="next" href={href(next.slug)}><small>Next<Icon name="arrow-right" size={13} /></small><strong>{next.title}</strong></a> : <span></span>}
+          </nav>
+
+          <form class="ask-bar" data-ask-form>
+            <label class="sr-only" for="ask-bar-input">Ask a question</label>
+            <input id="ask-bar-input" name="q" placeholder="Ask a question" autocomplete="off" />
+            <button type="submit" aria-label="Send question"><Icon name="arrow-up" size={15} /></button>
+          </form>
+        </div>
+
+        {api ? (
+          <aside class="api-col" aria-label="Examples"><slot name="examples" /></aside>
+        ) : toc.length > 0 && (
+          <aside class="toc" aria-label="On this page">
+            <p class="toc-title"><Icon name="align-left" size={14} />On this page</p>
+            <ul>
+              {toc.map((h) => <li class={`depth-${h.depth}`}><a href={`#${h.slug}`} data-toc-link={h.slug}>{h.text}</a></li>)}
+            </ul>
+          </aside>
+        )}
+      </div>
+
+      <footer class="site-footer">
+        <SiteLogo />
+        <nav aria-label="Footer">
+          {tabs.map((t) => <a href={href(firstPage(t).slug)}>{t.title}</a>)}
+          {site.website && <a href={site.website}>Website</a>}
+        </nav>
+        <small>© {new Date().getFullYear()} {site.copyright ?? site.name} · Built with <a href="https://github.com/MitchStares/driftless">Driftless</a></small>
+      </footer>
+    </main>
+    <AskPanel />
+    <SearchDialog />
+    <script src="../scripts/docs.ts"></script>
+  </body>
+</html>
