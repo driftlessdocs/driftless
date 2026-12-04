@@ -1,0 +1,19 @@
+{
+  "name": "driftless",
+  "interface": {
+    "displayName": "Driftless"
+  },
+  "plugins": [
+    {
+      "name": "driftless",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}

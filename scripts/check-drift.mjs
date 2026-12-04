@@ -1,39 +1,71 @@
-// Lists written pages whose product sources changed after the commit in their `verified` front matter.
-// Usage: npm run check:drift            print the report
-//        npm run check:drift -- --issue  also keep one "Docs drift" GitHub issue up to date
+// Finds docs pages that may be out of date because their product sources changed.
+//
+// Drift mode (default): lists written pages whose sources changed after the commit in their
+// `verified` front matter.
+// Impact mode (PRODUCT_BASE set): lists written pages whose sources a pull request changes,
+// from the merge base of PRODUCT_BASE and PRODUCT_REF to PRODUCT_REF.
+//
+// Usage: npm run check:drift                       print the report
+//        npm run check:drift -- --issue            also keep one "Docs drift" GitHub issue up to date
+//        npm run check:drift -- --json             print the result as JSON
+//        npm run check:drift -- --fail             exit with code 1 if a page needs review
+//        PRODUCT_BASE=main PRODUCT_REF=HEAD npm run check:drift    impact of one change
+//
 // The product repo is set in driftless.config.ts (override with PRODUCT_REPO and PRODUCT_REF).
 // It must be a git checkout. The script only fetches and reads. It never changes the working tree.
+// The result shows possible staleness. It does not prove that a page is wrong.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { at, config } from './lib/site.mjs';
 
 const repo = resolve(process.env.PRODUCT_REPO ?? config.product.path);
 const ref = process.env.PRODUCT_REF ?? config.product.ref;
+const base = process.env.PRODUCT_BASE;
 const args = new Set(process.argv.slice(2));
 const ISSUE_TITLE = 'Docs drift';
 const DOCS_REPO = process.env.DOCS_REPO ?? config.docsRepo;
 
 const run = (cmd, a, opts = {}) => execFileSync(cmd, a, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], ...opts }).trim();
 const git = (...a) => run('git', ['-C', repo, ...a]);
+const lines = (out) => out.split('\n').filter(Boolean);
+
+if (base && args.has('--issue')) {
+  console.error('--issue works only in drift mode. Unset PRODUCT_BASE to use it.');
+  process.exit(2);
+}
 
 if (!args.has('--no-fetch')) git('fetch', '--quiet', 'origin');
 const head = git('rev-parse', '--short', ref);
 const map = JSON.parse(readFileSync(at('docs/source-map.json'), 'utf8')).pages;
 
+// Impact mode compares the change with its merge base, like a pull request diff.
+const range = base ? git('merge-base', base, ref) : null;
+
 const stale = [];
 const broken = [];
+const unverified = [];
+const covered = new Set();
 let written = 0;
-let unverified = [];
 
 for (const [slug, entry] of Object.entries(map)) {
   const file = at('docs/pages', `${slug}.mdx`);
   if (!existsSync(file)) continue;
   written += 1;
   const text = readFileSync(file, 'utf8');
+  const images = /<(Screenshot|Clip)\b/.test(text);
   // Read `verified` from the front matter only, so examples in the page body do not count.
   const front = text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
   const commit = front.match(/^verified:\s*\n\s+commit:\s*["']?([0-9a-f]{7,40})/m)?.[1];
+
+  if (range) {
+    if (!entry.sources.length) continue;
+    const changed = lines(git('diff', '--name-only', range, ref, '--', ...entry.sources));
+    changed.forEach((f) => covered.add(f));
+    if (changed.length) stale.push({ slug, commit: commit ?? null, changed, images });
+    continue;
+  }
+
   if (!commit) { unverified.push(slug); continue; }
   try {
     git('cat-file', '-e', `${commit}^{commit}`);
@@ -42,21 +74,28 @@ for (const [slug, entry] of Object.entries(map)) {
     continue;
   }
   if (!entry.sources.length) continue;
-  const changed = git('diff', '--name-only', commit, ref, '--', ...entry.sources).split('\n').filter(Boolean);
-  if (changed.length) stale.push({ slug, commit, changed, images: /<(Screenshot|Clip)\b/.test(text) });
+  const changed = lines(git('diff', '--name-only', commit, ref, '--', ...entry.sources));
+  if (changed.length) stale.push({ slug, commit, changed, images });
 }
 
-const lines = [
-  `Product commit: \`${head}\`. Written pages: ${written}. Pages to review: ${stale.length}.`,
-  '',
-  ...stale.flatMap((p) => [`- [ ] \`${p.slug}\` (checked at \`${p.commit}\`${p.images ? ', has product images' : ''})`, ...p.changed.map((f) => `  - \`${f}\``)]),
-];
-if (stale.some((p) => p.images)) lines.push('', 'Recapture product images with `npm run screenshots` and `npm run clips` before you close this review.');
-if (unverified.length) lines.push('', `No \`verified\` commit: ${unverified.map((s) => `\`${s}\``).join(', ')}.`);
-if (broken.length) lines.push('', 'Problems:', ...broken.map((b) => `- ${b}`));
-lines.push('', 'To fix these, run `/docs-update sweep`.');
-const report = lines.join('\n');
-console.log(report);
+// In impact mode, also count changed files that no page maps. They can need a new page.
+const unmapped = range ? lines(git('diff', '--name-only', range, ref)).filter((f) => !covered.has(f)) : [];
+
+const result = {
+  mode: range ? 'impact' : 'drift',
+  head,
+  base: range ? git('rev-parse', '--short', range) : null,
+  written,
+  stale,
+  unverified,
+  broken,
+  unmapped,
+};
+
+const report = range ? impactReport(result) : driftReport(result);
+
+if (args.has('--json')) console.log(JSON.stringify(result, null, 2));
+else console.log(report);
 
 if (args.has('--issue')) {
   const needsIssue = stale.length || unverified.length || broken.length;
@@ -65,4 +104,44 @@ if (args.has('--issue')) {
   if (needsIssue && open) run('gh', ['issue', 'edit', '-R', DOCS_REPO, String(open.number), '--body-file', '-'], { input: report });
   else if (needsIssue) run('gh', ['issue', 'create', '-R', DOCS_REPO, '--title', ISSUE_TITLE, '--body-file', '-'], { input: report });
   else if (open) run('gh', ['issue', 'close', '-R', DOCS_REPO, String(open.number), '--comment', `All written pages match \`${head}\`.`]);
+}
+
+if (args.has('--fail') && (stale.length || broken.length)) process.exit(1);
+
+function pageLines(pages, label) {
+  return pages.flatMap((p) => [
+    `- [ ] \`${p.slug}\` (${label(p)}${p.images ? ', has product images' : ''})`,
+    ...p.changed.map((f) => `  - \`${f}\``),
+  ]);
+}
+
+function driftReport(r) {
+  const out = [
+    `Product commit: \`${r.head}\`. Written pages: ${r.written}. Pages to review: ${r.stale.length}.`,
+    '',
+    ...pageLines(r.stale, (p) => `checked at \`${p.commit}\``),
+  ];
+  if (r.stale.some((p) => p.images)) out.push('', 'Recapture product images with `npm run screenshots` and `npm run clips` before you close this review.');
+  if (r.unverified.length) out.push('', `No \`verified\` commit: ${r.unverified.map((s) => `\`${s}\``).join(', ')}.`);
+  if (r.broken.length) out.push('', 'Problems:', ...r.broken.map((b) => `- ${b}`));
+  out.push('', 'To fix these, run `/docs-update sweep`.');
+  return out.join('\n');
+}
+
+function impactReport(r) {
+  if (!r.stale.length) {
+    return [
+      `No docs pages describe the files that this change touches (\`${r.base}\`..\`${r.head}\`).`,
+      r.unmapped.length ? `${r.unmapped.length} changed files are not in the source map.` : '',
+    ].filter(Boolean).join('\n');
+  }
+  const out = [
+    `This change touches product files that ${r.stale.length} docs ${r.stale.length === 1 ? 'page describes' : 'pages describe'} (\`${r.base}\`..\`${r.head}\`).`,
+    '',
+    ...pageLines(r.stale, (p) => (p.commit ? `verified at \`${p.commit}\`` : 'not verified')),
+  ];
+  if (r.stale.some((p) => p.images)) out.push('', 'Some of these pages have product images. They can need a recapture.');
+  if (r.unmapped.length) out.push('', `${r.unmapped.length} other changed files are not in the source map.`);
+  out.push('', 'To draft the docs change, run `/docs-update <pr-number>`. This check is advisory.');
+  return out.join('\n');
 }

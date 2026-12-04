@@ -4,6 +4,12 @@ import mdx from '@astrojs/mdx';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+// Driftless sends no telemetry. Astro's CLI does by default, so turn it off for every command.
+// Also turn off the dev server's check for new Astro versions on npm. Refer to PRIVACY.md.
+// Astro reads both after it loads this config, before it sends anything.
+process.env.ASTRO_TELEMETRY_DISABLED = '1';
+process.env.ASTRO_DISABLE_UPDATE_CHECK = 'true';
+
 // The site to build: the repo root, or another folder with DRIFTLESS_ROOT (for example examples/open-webui).
 const root = resolve(process.env.DRIFTLESS_ROOT ?? '.');
 process.env.DRIFTLESS_ROOT = root;

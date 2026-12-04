@@ -52,6 +52,20 @@ These steps are advisory. Nothing blocks a product merge when the `Docs:` line i
 { "docsPath": "../my-docs" }
 ```
 
+## Check each pull request automatically
+
+This feature is in beta. A workflow in the product repo can list the docs pages that each pull request affects. It does not write docs. It tells the author and the reviewers which pages to check.
+
+1. Copy `templates/github/docs-impact.yml` from the docs repo to `.github/workflows/docs-impact.yml` in the product repo.
+2. Set `DOCS_REPO` in the file to your docs repo.
+3. If the docs repo is private, add a `DOCS_REPO_TOKEN` secret to the product repo. Use a fine-grained token with read access to the docs repo contents.
+
+On each pull request, the workflow compares the pull request with its base branch. It writes the list of affected pages to the job summary and keeps one comment on the pull request up to date. If the pull request affects no page, it adds no comment.
+
+The check is advisory. To make it block a merge, set `FAIL_ON_IMPACT` to `'true'` and make the check required in the branch rules. Do this only after the source map is complete, or the check flags pages that do not need a change.
+
+The workflow uses the `pull_request` trigger. It runs no code from the pull request, and it gets no secrets on pull requests from forks. On a fork, the comment step can fail, but the job summary still has the result.
+
 ## Catch what slips through
 
 Some changes skip the flow. `npm run check:drift` lists written pages whose product sources changed after their `verified` commit. A weekly workflow keeps a "Docs drift" issue up to date with that list. Run `/docs-update sweep` to fix them in one docs pull request. Refer to [How drift checks work](/driftless/drift).

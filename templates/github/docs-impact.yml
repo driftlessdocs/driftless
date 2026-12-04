@@ -1,0 +1,76 @@
+# Docs impact check (beta). Copy this file into your PRODUCT repo as .github/workflows/docs-impact.yml.
+#
+# On each pull request it lists the Driftless docs pages that describe the files the pull request
+# changes. It writes the list to the job summary and keeps one comment on the pull request up to date.
+# It is advisory by default. It never blocks a merge unless you set FAIL_ON_IMPACT to 'true' and
+# make the check required.
+#
+# Setup:
+# 1. Set DOCS_REPO below to your docs repo (owner/name).
+# 2. If the docs repo is private, add a DOCS_REPO_TOKEN secret: a fine-grained token with read
+#    access to its contents. Pull requests from forks do not get secrets, so the check skips them.
+#
+# Security: this uses the pull_request trigger, not pull_request_target. It runs no code from the
+# pull request. It only reads the product diff with git and runs the check script from the docs repo.
+name: Docs impact
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+env:
+  DOCS_REPO: your-org/your-docs   # change this
+  FAIL_ON_IMPACT: 'false'
+
+jobs:
+  impact:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: .product
+          fetch-depth: 0
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.DOCS_REPO }}
+          token: ${{ secrets.DOCS_REPO_TOKEN || github.token }}
+          path: .docs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Find affected docs pages
+        id: check
+        working-directory: .docs
+        env:
+          PRODUCT_REPO: ${{ github.workspace }}/.product
+          PRODUCT_BASE: origin/${{ github.base_ref }}
+          PRODUCT_REF: HEAD
+        run: |
+          node scripts/check-drift.mjs --no-fetch > "$RUNNER_TEMP/impact.md"
+          node scripts/check-drift.mjs --no-fetch --json > "$RUNNER_TEMP/impact.json"
+          cat "$RUNNER_TEMP/impact.md" >> "$GITHUB_STEP_SUMMARY"
+          echo "pages=$(node -e "console.log(require('$RUNNER_TEMP/impact.json').stale.length)")" >> "$GITHUB_OUTPUT"
+      - name: Update the pull request comment
+        # Fork pull requests get a read-only token, so this step can fail there. The summary still has the result.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          marker='<!-- driftless-docs-impact -->'
+          { echo "$marker"; echo '### Docs impact'; echo; cat "$RUNNER_TEMP/impact.md"; } > "$RUNNER_TEMP/body.md"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RUNNER_TEMP/body.md" > /dev/null
+          elif [ "${{ steps.check.outputs.pages }}" != "0" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$RUNNER_TEMP/body.md" > /dev/null
+          fi
+      - name: Fail if pages need review
+        if: env.FAIL_ON_IMPACT == 'true' && steps.check.outputs.pages != '0'
+        run: |
+          echo "This pull request affects ${{ steps.check.outputs.pages }} docs pages. Update the docs or set FAIL_ON_IMPACT to 'false'."
+          exit 1

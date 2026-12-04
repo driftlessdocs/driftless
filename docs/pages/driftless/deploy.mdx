@@ -58,3 +58,11 @@ The container serves files to anyone who can reach it. It has no sign-in of its 
 ## Checks on each pull request
 
 `.github/workflows/ci.yml` builds the site for each pull request, so a broken page cannot merge unseen.
+
+To list the docs pages that each product pull request affects, add the docs impact workflow to the product repo. Refer to [Linked pull requests](/driftless/linked-prs#check-each-pull-request-automatically).
+
+## Privacy
+
+Driftless has no telemetry and no hosted service. The built site loads nothing from other hosts. `astro.config.mjs` turns off Astro's own telemetry and update check. The only call to another host is Ask, and only if you set `ask.endpoint`.
+
+`PRIVACY.md` in the repo lists every network call that the scripts and workflows can make.

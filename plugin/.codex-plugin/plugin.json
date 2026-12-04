@@ -1,0 +1,21 @@
+{
+  "name": "driftless",
+  "version": "0.1.0",
+  "description": "Agent skills for Driftless docs sites: set up, keep current, diagrams, screenshots and clips.",
+  "author": {
+    "name": "Mitchell Stares",
+    "url": "https://github.com/MitchStares"
+  },
+  "homepage": "https://github.com/MitchStares/driftless",
+  "license": "MIT",
+  "keywords": ["docs", "documentation", "astro", "drift", "screenshots", "diagrams"],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Driftless",
+    "shortDescription": "Docs that stay in step with your product",
+    "longDescription": "Set up a Driftless docs site for an app, keep its pages in step with pull requests, draw editable draw.io diagrams, and capture screenshots and clips.",
+    "developerName": "Mitchell Stares",
+    "category": "Developer Tools",
+    "websiteURL": "https://github.com/MitchStares/driftless"
+  }
+}

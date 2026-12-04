@@ -31,6 +31,27 @@ Each written page has a `verified.commit`. `npm run check:drift` lists pages who
 
 Add `-- --issue` to keep one "Docs drift" GitHub issue up to date. `.github/workflows/drift.yml` runs this each Monday. If the product repo is private, add a `PRODUCT_REPO_TOKEN` secret with read access to it.
 
+| Option | What it does |
+|---|---|
+| `--json` | Prints the result as JSON, for other tools and CI steps. |
+| `--fail` | Exits with code 1 if a page needs review or a `verified` commit is not in the product repo. |
+| `--no-fetch` | Uses the product checkout as it is, with no `git fetch`. |
+| `--issue` | Keeps the "Docs drift" issue up to date. This works only in drift mode. |
+
+## Check one change
+
+Set `PRODUCT_BASE` to check one change instead of all pages. The script then lists the written pages whose sources changed between the merge base of `PRODUCT_BASE` and `PRODUCT_REF`. This is the same diff that a pull request shows.
+
+```bash
+PRODUCT_BASE=origin/main PRODUCT_REF=HEAD npm run check:drift
+```
+
+The result also counts the changed files that no page maps. Some of them can need a new page. The product workflow in [Linked pull requests](/driftless/linked-prs) uses this mode.
+
+## What the check can and cannot tell you
+
+The check compares file paths. A changed source file means that a page can be out of date. It does not prove that the page is wrong, and it cannot find a wrong page whose sources did not change. A person or an agent still reads the page and the change.
+
 ## Fix drift
 
 - For each product pull request, run `/docs-update`. It drafts the docs change before the merge. Refer to [Linked pull requests](/driftless/linked-prs).

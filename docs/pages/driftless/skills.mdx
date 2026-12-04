@@ -1,11 +1,13 @@
 ---
 title: Agent skills
-description: Install the Claude Code plugin and use each skill.
+description: Install the skills in Claude Code, Codex or another agent, and use each skill.
 ---
 
-Driftless comes with a Claude Code plugin. Its skills write pages, keep them current, draw diagrams and capture images. They follow the rules in `STYLE-GUIDE.md`.
+Driftless comes with a set of agent skills. They write pages, keep them current, draw diagrams and capture images. They follow the rules in `STYLE-GUIDE.md`.
 
-## Install
+The skills are plain Markdown files in `plugin/skills`. Claude Code and Codex install them as a plugin. Both plugins use the same files, so the skills do not drift apart.
+
+## Install in Claude Code
 
 In Claude Code, run:
 
@@ -21,12 +23,42 @@ The plugin depends on two other plugins, so Claude Code installs them too:
 
 Both install from their own repos, at the version that Driftless was tested with.
 
+## Install in Codex
+
+Run:
+
+```bash
+codex plugin marketplace add MitchStares/driftless
+codex plugin add driftless@driftless
+```
+
+Codex does not install plugin dependencies. Install drawio-design too, so that `docs-diagram` can draw:
+
+```bash
+codex plugin marketplace add MitchStares/drawio-design
+codex plugin add drawio-design@mitchstares-skills
+```
+
+`npm run prose` runs the ste80-humanizer checker from the docs repo, so it works with no extra install.
+
+## Use another agent
+
+`AGENTS.md` at the repo root tells any coding agent how the site works and which skill file to read for each task. Agents that read `AGENTS.md`, such as Cursor and GitHub Copilot, can use the skills with no install.
+
+To install the skills into an agent's own skills folder, run:
+
+```bash
+npx skills add MitchStares/driftless
+```
+
 ## Update
 
-Claude Code does not update community plugins on its own. To get updates, do one of these:
+Claude Code does not update community plugins on its own. To get updates in Claude Code, do one of these:
 
 - In `/plugin`, go to **Marketplaces**, select **driftless** and turn on auto-update.
 - Run `claude plugin update driftless@driftless`.
+
+In Codex, run `codex plugin marketplace upgrade`.
 
 The Driftless repo checks the two upstream plugins each week. When one has a new version, a pull request moves the pin, and a new Driftless plugin version follows.
 
@@ -48,8 +80,4 @@ The Driftless repo checks the two upstream plugins each week. When one has a new
 { "docsPath": "../my-docs" }
 ```
 
-Then run `/docs-update` on the pull request's branch. It decides if docs are needed, drafts a docs pull request, and links the two.
-
-## Other agents
-
-The Driftless skills are plain Markdown files in `plugin/skills`. Other coding agents can read them as instructions.
+Then run `/docs-update` on the pull request's branch. In Codex, ask it to "run docs-update for this pull request". It decides if docs are needed, drafts a docs pull request, and links the two.
