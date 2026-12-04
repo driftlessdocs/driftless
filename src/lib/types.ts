@@ -28,6 +28,12 @@ export interface NavTab {
   title: string;
   icon: string;
   groups: NavGroup[];
+  /**
+   * An internal tab shows in `npm run dev` only. Production builds leave it out, with its pages,
+   * search entries and llms.txt lines. Set DRIFTLESS_INTERNAL=1 to include it in a build.
+   * Use it for pages that only the docs team needs, such as how to write and maintain the docs.
+   */
+  internal?: boolean;
 }
 
 export interface AskSample {

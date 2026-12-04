@@ -5,11 +5,11 @@ import DocsLayout from '../layouts/DocsLayout.astro';
 import Callout from '../components/mdx/Callout.astro';
 import Tabs from '../components/mdx/Tabs.astro';
 import { mdxComponents } from '../components/mdx';
-import { pages, type FlatPage } from '../lib/nav';
+import { allPages, pages, type FlatPage } from '../lib/nav';
 
 export async function getStaticPaths() {
   // A content file with no nav entry would be unreachable, so stop the build.
-  const known = new Set(pages.map((p) => p.slug));
+  const known = new Set(allPages.map((p) => p.slug));
   const orphans = (await getCollection('docs')).filter((e) => !known.has(e.id)).map((e) => e.id);
   if (orphans.length) throw new Error(`Add these pages to docs/nav.ts: ${orphans.join(', ')}`);
   return pages.map((page) => ({ params: { slug: page.slug }, props: { page } }));

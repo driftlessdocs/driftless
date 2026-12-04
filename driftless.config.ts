@@ -4,12 +4,14 @@ import type { DriftlessConfig } from './src/lib/types';
 
 const config: DriftlessConfig = {
   site: {
-    name: 'Your Product',
-    docsTitle: 'Your Product Docs',
-    website: 'https://example.com',
-    cta: { label: 'Get started', href: 'https://example.com' },
+    // Change these to your product. They show in the header, footer and browser title.
+    name: 'Driftless',
+    docsTitle: 'Driftless Docs',
+    website: 'https://github.com/MitchStares/driftless',
+    cta: { label: 'GitHub', href: 'https://github.com/MitchStares/driftless' },
     // logo: { light: '/brand/logo-light.svg', dark: '/brand/logo-dark.svg', width: 120, height: 32 },
     home: 'introduction',
+    copyright: 'Driftless contributors',
   },
 
   versions: [{ id: 'latest', label: 'Latest', current: true }],
@@ -23,7 +25,7 @@ const config: DriftlessConfig = {
           'Add an entry to docs/nav.ts.',
           'Then create docs/pages/<slug>.mdx. Until the file exists, the page shows "Not written yet".',
         ],
-        sources: [{ title: 'Write a page', href: '/guides/write-a-page' }],
+        sources: [{ title: 'Write a page', href: '/driftless/write-a-page' }],
       },
     ],
   },

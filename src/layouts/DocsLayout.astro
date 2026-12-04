@@ -78,11 +78,6 @@ const eyebrow = page.section ?? page.group;
             {next ? <a class="next" href={href(next.slug)}><small>Next<Icon name="arrow-right" size={13} /></small><strong>{next.title}</strong></a> : <span></span>}
           </nav>
 
-          <form class="ask-bar" data-ask-form>
-            <label class="sr-only" for="ask-bar-input">Ask a question</label>
-            <input id="ask-bar-input" name="q" placeholder="Ask a question" autocomplete="off" />
-            <button type="submit" aria-label="Send question"><Icon name="arrow-up" size={15} /></button>
-          </form>
         </div>
 
         {api ? (

@@ -71,4 +71,7 @@ Clips need `ffmpeg` to trim the page load and to make GIFs.
 ## Rules
 
 - Use demo or seed data. Never show customer data, real names, keys or internal hostnames.
+- The script captures only from `localhost` or `127.0.0.1`. To capture from a test server that holds only demo data, set `CAPTURE_ALLOW_REMOTE=1`. Never capture a customer deployment.
+- If the app has no demo data, write a seed script, and a mock server for any paid API it calls. The [Open WebUI example](https://github.com/MitchStares/driftless/tree/main/examples/open-webui/demo) has both.
+- Keep view names stable, because pages refer to them.
 - Keep a clip under 10 seconds.

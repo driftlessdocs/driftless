@@ -1,0 +1,61 @@
+---
+title: Linked pull requests
+description: Each product pull request that changes what someone can see gets a linked docs pull request. They merge in order, product first.
+---
+
+The docs stay current because the work happens next to each product change, not in a big rewrite later. Each docs pull request covers one product change, so it stays small.
+
+<Diagram name="linked-prs" alt="A product pull request is ready, and someone runs /docs-update. It reads the diff and asks if a user or operator can see the change. If not, the product pull request records Docs: not needed with a reason. If so, a docs pull request is drafted and linked both ways. After the product pull request merges, /docs-update finish completes the docs pull request." caption="The linked pull request flow" />
+
+## What needs docs
+
+| Change in the product pull request | Docs |
+|---|---|
+| A new view, control, label or flow in the UI | Needed |
+| A new or changed setting, default or environment variable | Needed |
+| A change to the API: endpoints, fields, errors or limits | Needed |
+| Deployment, container, cloud services, permissions or sign-in | Needed |
+| A change in behaviour that a user can notice, such as limits or costs | Needed |
+| A refactor, tests, or an internal fix with no visible effect | Not needed |
+
+If you are unsure, draft the docs. A small docs pull request costs less than a wrong page.
+
+## The steps
+
+<Steps>
+  <Step title="Open the product pull request">
+    Add a `Docs:` line to the product repo's pull request template, so that every pull request has one. Leave it empty.
+  </Step>
+  <Step title="Run /docs-update">
+    Run it in Claude Code when the pull request is ready for review. The `docs-update` skill reads the diff, matches the changed files against `docs/source-map.json`, and decides.
+  </Step>
+  <Step title="Review the result">
+    Either the `Docs:` line says `not needed` with a reason, or it links a draft docs pull request on the branch `product/pr-<number>`. The draft lists the screenshots and clips to capture again.
+  </Step>
+  <Step title="Merge the product pull request">
+    Review and merge it as usual.
+  </Step>
+  <Step title="Run /docs-update finish">
+    It sets `verified` on each changed page to the merge commit, builds the site, and marks the docs pull request ready. Capture images again first if the draft listed any.
+  </Step>
+</Steps>
+
+<Callout type="note">
+These steps are advisory. Nothing blocks a product merge when the `Docs:` line is missing. Reviewers check the line.
+</Callout>
+
+## Tell the skill where the docs are
+
+`/docs-update` usually runs in the product repo. Add `.driftless.json` to the product repo root, so that the skill finds the docs repo:
+
+```json
+{ "docsPath": "../my-docs" }
+```
+
+## Catch what slips through
+
+Some changes skip the flow. `npm run check:drift` lists written pages whose product sources changed after their `verified` commit. A weekly workflow keeps a "Docs drift" issue up to date with that list. Run `/docs-update sweep` to fix them in one docs pull request. Refer to [How drift checks work](/driftless/drift).
+
+## Upstream products
+
+If you document a product that someone else owns, such as an open-source project, the skill only reads its pull requests. It never comments on them or edits them. Each docs pull request links the upstream change instead.

@@ -9,7 +9,7 @@ Images must be repeatable, so every capture is defined in `driftless.config.ts` 
 
 ## Before you start
 
-- The app must run, at `capture.appUrl` or at `APP_URL`. Use demo or seed data. Never capture customer data, real names, keys or internal hostnames.
+- The app must run on this computer, at `capture.appUrl` or at `APP_URL`. The script refuses other hosts unless `CAPTURE_ALLOW_REMOTE=1`; set that only for a test server with demo data. Never capture customer data, real names, keys or internal hostnames.
 - Playwright needs a browser once: `npx playwright install chromium`. Or set `CHROMIUM_PATH` to an installed Chromium. Clips also need `npx playwright install ffmpeg`.
 - Clips need `ffmpeg` to trim the page load and to make GIFs.
 

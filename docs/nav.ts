@@ -60,17 +60,19 @@ export const tabs: NavTab[] = [
     ],
   },
   {
-    // Framework guide. Delete this tab and docs/pages/driftless when you are ready.
+    // Framework guide. It is internal, so it shows in `npm run dev` but not in production builds.
+    // Keep it for your docs team, or delete this tab and docs/pages/driftless.
     id: 'driftless',
     title: 'Using Driftless',
     icon: 'compass',
+    internal: true,
     groups: [
       {
         title: 'Set up',
         items: [
           { title: 'Set up your site', slug: 'driftless/setup', icon: 'settings', description: 'Name, logo, theme and the product repo.' },
           { title: 'Agent skills', slug: 'driftless/skills', icon: 'sparkles', description: 'Install the Claude Code plugin and use each skill.' },
-          { title: 'Deploy', slug: 'driftless/deploy', icon: 'cloud-upload', description: 'Publish the static site on a free host.' },
+          { title: 'Deploy', slug: 'driftless/deploy', icon: 'cloud-upload', description: 'Publish the site on a static host, or in a container behind your sign-in.' },
         ],
       },
       {
@@ -85,6 +87,7 @@ export const tabs: NavTab[] = [
       {
         title: 'Keep it current',
         items: [
+          { title: 'Linked pull requests', slug: 'driftless/linked-prs', icon: 'git-pull-request', description: 'Draft docs for each product change, and finish them after the merge.' },
           { title: 'How drift checks work', slug: 'driftless/drift', icon: 'git-compare', description: 'Link pages to product code and find pages that went out of date.' },
           { title: 'Ask and search', slug: 'driftless/ask', icon: 'message-circle-question', description: 'How search works and how to connect Ask to a model.' },
         ],

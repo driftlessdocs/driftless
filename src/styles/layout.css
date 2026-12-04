@@ -120,13 +120,11 @@ h1 { margin: 0; font-size: 36px; font-weight: 600; line-height: 42px; letter-spa
 .pager .next small { justify-content: flex-end; }
 
 /* The bar sticks to the bottom of the reading column and stops at the column's end. */
-.ask-bar, .ask-form { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 12px; }
-.ask-bar { position: sticky; z-index: 10; bottom: 16px; margin-top: 32px; box-shadow: var(--shadow); }
-.ask-bar:focus-within, .ask-form:focus-within { border-color: var(--primary); }
-.ask-bar input, .ask-form input { flex: 1; min-width: 0; height: 32px; background: none; border: 0; outline: 0; font-size: 15px; }
-.ask-bar input::placeholder, .ask-form input::placeholder, .search-box input::placeholder { color: var(--text-3); }
-.ask-bar button, .ask-form button { display: grid; place-items: center; width: 32px; height: 32px; color: var(--on-primary); background: var(--primary); border-radius: var(--radius-sm); }
-.ask-open .ask-bar { visibility: hidden; }
+.ask-form { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 16px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 12px; }
+.ask-form:focus-within { border-color: var(--primary); }
+.ask-form input { flex: 1; min-width: 0; height: 32px; background: none; border: 0; outline: 0; font-size: 15px; }
+.ask-form input::placeholder, .search-box input::placeholder { color: var(--text-3); }
+.ask-form button { display: grid; place-items: center; width: 32px; height: 32px; color: var(--on-primary); background: var(--primary); border-radius: var(--radius-sm); }
 
 /* Contents list */
 .toc { position: sticky; top: calc(var(--header-h) + 40px); align-self: start; max-height: calc(100vh - var(--header-h) - 64px); overflow-y: auto; font-size: 13px; line-height: 20px; }
@@ -199,7 +197,6 @@ h1 { margin: 0; font-size: 36px; font-weight: 600; line-height: 42px; letter-spa
   .page-api .doc-col { display: contents; }
   .page-api article { order: 1; }
   .page-api .pager { order: 3; margin-top: 16px; }
-  .page-api .ask-bar { order: 4; margin-top: 0; }
   .site-footer { padding-inline: 48px; }
 }
 /* With room to spare, Ask sits beside the page and the page moves over. */
@@ -244,6 +241,6 @@ h1 { margin: 0; font-size: 36px; font-weight: 600; line-height: 42px; letter-spa
   h1 { font-size: 30px; line-height: 36px; }
   .doc-title-row { flex-direction: column; gap: 12px; }
   .split { margin: 0; }
-  .ask-bar input, .ask-form input { font-size: 16px; }
+  .ask-form input { font-size: 16px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }

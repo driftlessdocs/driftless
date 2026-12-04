@@ -1,0 +1,25 @@
+---
+import { homeHref, site } from '../lib/nav';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{`Page not found | ${site.docsTitle}`}</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      :root { color-scheme: light dark; }
+      body { margin: 0; display: grid; place-items: center; min-height: 100vh; font: 400 16px/1.6 system-ui, sans-serif; background: Canvas; color: CanvasText; }
+      main { padding: 24px; text-align: center; }
+      a { color: #3b5bdb; }
+      @media (prefers-color-scheme: dark) { a { color: #8ea5ff; } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Page not found</h1>
+      <p>The page may have moved. Search the docs, or <a href={homeHref}>go to the docs home</a>.</p>
+    </main>
+  </body>
+</html>

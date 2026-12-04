@@ -1,9 +1,11 @@
 ---
 title: Deploy
-description: Publish the static site on a free host.
+description: Publish the docs on a static host, or run them in a small container behind your company sign-in.
 ---
 
-`npm run build` writes a static site to `dist/`. Any static host can serve it. Serve the site from the root of a domain or subdomain, such as `docs.example.com` or `my-docs.pages.dev`.
+`npm run build` writes a static site to `dist/`: plain HTML, CSS and a small script. Any static host can serve it. The site must be served from the root of a domain or subdomain, such as `docs.example.com` or `my-docs.pages.dev`.
+
+## Public docs on a static host
 
 | Host | Build command | Output folder |
 |---|---|---|
@@ -15,9 +17,43 @@ description: Publish the static site on a free host.
 
 Set the Node version to 24 on the host. Set `SITE_URL` to the public address of the site.
 
-## Internal docs
+## Internal docs in a container
 
-For internal applications, put the static files behind your company sign-in. Examples are Cloudflare Access, Azure Static Web Apps with Entra ID, or an internal web server.
+Docs for an internal application, or for one customer's deployment, should not be public. Run them as a container in the same network as the app, behind the same sign-in.
+
+<Diagram name="docs-hosting" alt="People sign in once with your company identity provider. Then they can open your app and the docs container, which both run in your network." caption="Internal docs behind your company sign-in" />
+
+<Steps>
+  <Step title="Build the image">
+    The repo has a `Dockerfile`. It builds the site, then serves it with unprivileged nginx on port 8080. The image is about 20 MB to download.
+
+    ```bash
+    docker build -t my-docs .
+    ```
+  </Step>
+  <Step title="Try it">
+    ```bash
+    docker run --rm -p 8080:8080 my-docs
+    ```
+
+    Open `http://localhost:8080`.
+  </Step>
+  <Step title="Run it behind your sign-in">
+    Deploy the image where your app runs, for example Azure Container Apps, AWS App Runner, Google Cloud Run or Kubernetes. Put it behind the same identity provider as the app, for example with Microsoft Entra ID, Cloudflare Access or an authenticating proxy.
+  </Step>
+</Steps>
+
+<Callout type="warning" title="Sign-in is your job">
+The container serves files to anyone who can reach it. It has no sign-in of its own. Keep internal docs behind your identity provider. A `robots.txt` that blocks search engines is not access control.
+</Callout>
+
+### Build options
+
+| Build argument | Use |
+|---|---|
+| `DRIFTLESS_ROOT` | Build another site in the repo, such as `examples/open-webui` |
+| `DRIFTLESS_INTERNAL=1` | Include [internal tabs](/driftless/write-a-page#internal-pages), for a docs team's own copy |
+| `SITE_URL` | The address the docs are served at |
 
 ## Checks on each pull request
 

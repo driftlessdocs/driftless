@@ -57,7 +57,9 @@
     "driftless/deploy": {
       "type": "concept",
       "sources": [],
-      "visuals": []
+      "visuals": [
+        "diagram: docs-hosting"
+      ]
     },
     "driftless/write-a-page": {
       "type": "concept",
@@ -92,6 +94,13 @@
       "type": "concept",
       "sources": [],
       "visuals": []
+    },
+    "driftless/linked-prs": {
+      "type": "concept",
+      "sources": [],
+      "visuals": [
+        "diagram: linked-prs"
+      ]
     }
   }
 }

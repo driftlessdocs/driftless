@@ -12,7 +12,7 @@ const { default: config } = await import(pathToFileURL(join(root, 'driftless.con
 export default defineConfig({
   output: 'static',
   // Set SITE_URL when you deploy. The site must be served from the root of its domain.
-  site: process.env.SITE_URL,
+  site: process.env.SITE_URL || undefined,
   publicDir: join(root, 'public'),
   // Each site keeps its own content cache, so two sites can run at the same time.
   cacheDir: root === resolve('.') ? './node_modules/.astro' : join(root, '.astro'),

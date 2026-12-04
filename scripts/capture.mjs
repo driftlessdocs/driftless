@@ -19,6 +19,15 @@ import { at, config } from './lib/site.mjs';
 const { capture } = config;
 const appUrl = (process.env.APP_URL ?? capture.appUrl).replace(/\/$/, '');
 const out = at('public/product');
+
+// Capture only from a copy running on this computer, so customer data cannot reach the docs by accident.
+const host = new URL(appUrl).hostname.replace(/^\[|\]$/g, '');
+const local = ['localhost', '127.0.0.1', '::1'].includes(host) || host.endsWith('.localhost');
+if (!local && process.env.CAPTURE_ALLOW_REMOTE !== '1') {
+  console.error(`Refusing to capture from ${host}. Capture from a local copy with demo data.`);
+  console.error('To capture from a test server that holds only demo data, set CAPTURE_ALLOW_REMOTE=1.');
+  process.exit(1);
+}
 const args = process.argv.slice(2);
 const clipsMode = args.includes('--clips');
 const gif = args.includes('--gif');
