@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const src = `${root}node_modules/geist/dist/fonts/`;
-const out = `${root}public/fonts/`;
+const site = process.env.DRIFTLESS_ROOT ? `${process.env.DRIFTLESS_ROOT.replace(/\/$/, '')}/` : root;
+const out = `${site}public/fonts/`;
 await mkdir(out, { recursive: true });
 await Promise.all([
   copyFile(`${src}geist-sans/Geist-Variable.woff2`, `${out}Geist-Variable.woff2`),

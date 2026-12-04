@@ -47,6 +47,16 @@ Driftless keeps your settings in one file and your content in one folder. Framew
 
 Install the [agent skills](/driftless/skills), open Claude Code in your docs repo, and run `/driftless-init`. It reads your product code, proposes a structure, and fills in the config, the nav and the source map.
 
+## More than one site in a repo
+
+A site is a folder with `driftless.config.ts`, `docs/` and `public/`. The repo root is one. To build another, set `DRIFTLESS_ROOT`:
+
+```bash
+DRIFTLESS_ROOT=examples/open-webui npm run build
+```
+
+Every script reads `DRIFTLESS_ROOT`, including the screenshots, diagrams and drift checks. The [Open WebUI example](https://github.com/MitchStares/driftless/tree/main/examples/open-webui) works this way.
+
 ## Remove this guide
 
 When you are ready, delete the "Using Driftless" tab in `docs/nav.ts` and the `docs/pages/driftless` folder.

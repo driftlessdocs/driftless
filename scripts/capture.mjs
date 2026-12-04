@@ -14,11 +14,11 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
-import config from '../driftless.config.ts';
+import { at, config } from './lib/site.mjs';
 
 const { capture } = config;
 const appUrl = (process.env.APP_URL ?? capture.appUrl).replace(/\/$/, '');
-const out = 'public/product';
+const out = at('public/product');
 const args = process.argv.slice(2);
 const clipsMode = args.includes('--clips');
 const gif = args.includes('--gif');
@@ -27,6 +27,14 @@ const pick = (items) => items.filter((i) => !only.length || only.includes(i.name
 const hasFfmpeg = (() => { try { execFileSync('ffmpeg', ['-version'], { stdio: 'ignore' }); return true; } catch { return false; } })();
 
 mkdirSync(out, { recursive: true });
+// capture.setup runs once in Node (for example to sign in). Its result goes to capture.init in the browser.
+const setupData = capture.setup ? await capture.setup({ appUrl }) : undefined;
+const initScript = (theme) => ({ content: `(${capture.init.toString()})(${JSON.stringify(theme)}, ${JSON.stringify(setupData ?? null)});` });
+// Apps that keep a socket open never reach "networkidle", so wait for load and then briefly for quiet.
+const open = async (page, path) => {
+  await page.goto(`${appUrl}${path}`, { waitUntil: 'load' });
+  await page.waitForLoadState('networkidle', { timeout: 5000 }).catch(() => {});
+};
 const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 const items = pick(clipsMode ? capture.clips : capture.views);
 if (!items.length) console.log(`No ${clipsMode ? 'clips' : 'views'} to capture. Add them to capture in driftless.config.ts.`);
@@ -36,10 +44,10 @@ for (const theme of capture.themes) {
 
   if (!clipsMode) {
     const context = await browser.newContext(contextOptions);
-    if (capture.init) await context.addInitScript(capture.init, theme);
+    if (capture.init) await context.addInitScript(initScript(theme));
     const page = await context.newPage();
     for (const view of items) {
-      await page.goto(`${appUrl}${view.path}`, { waitUntil: 'networkidle' });
+      await open(page, view.path);
       if (view.prepare) await view.prepare(page);
       await page.waitForTimeout(600);
       const image = view.selector ? await page.locator(view.selector).first().screenshot() : await page.screenshot();
@@ -53,10 +61,10 @@ for (const theme of capture.themes) {
   for (const clip of items) {
     const temp = mkdtempSync(join(tmpdir(), 'driftless-clip-'));
     const context = await browser.newContext({ ...contextOptions, deviceScaleFactor: 1, recordVideo: { dir: temp, size: capture.viewport } });
-    if (capture.init) await context.addInitScript(capture.init, theme);
+    if (capture.init) await context.addInitScript(initScript(theme));
     const page = await context.newPage();
     const started = Date.now();
-    await page.goto(`${appUrl}${clip.path}`, { waitUntil: 'networkidle' });
+    await open(page, clip.path);
     await page.waitForTimeout(400);
     // The recording starts when the page opens. Trim the page load from the front of the clip.
     const trim = (Date.now() - started) / 1000;

@@ -97,8 +97,13 @@ export interface DriftlessConfig {
     appUrl: string;
     viewport: { width: number; height: number };
     themes: ('light' | 'dark')[];
-    /** Runs in the page before each load, once per theme. Use it to set the app's theme or demo mode. */
-    init?: (theme: 'light' | 'dark') => void;
+    /** Runs once in Node before capture, for example to sign in. Its result is passed to `init` as `data`. Must be JSON-serialisable. */
+    setup?: (ctx: { appUrl: string }) => Promise<unknown>;
+    /**
+     * Runs in the page before each load. Use it to set the app's theme, demo mode or session.
+     * It is sent to the browser as source text, so it cannot use variables from the config file.
+     */
+    init?: (theme: 'light' | 'dark', data: any) => void;
     views: CaptureView[];
     clips: CaptureClip[];
   };

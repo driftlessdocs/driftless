@@ -1,0 +1,49 @@
+---
+title: Add a file to knowledge
+description: Add an uploaded file to a knowledge base, so that chats that use the knowledge base can find it.
+method: POST
+path: /api/v1/knowledge/{id}/file/add
+verified:
+  commit: "926f826"
+  method: Ran the requests on a local demo stack
+requests:
+  - label: cURL
+    lang: bash
+    code: |
+      curl https://<your host>/api/v1/knowledge/<knowledge id>/file/add \
+        --header 'Authorization: Bearer sk-...' \
+        --header 'Content-Type: application/json' \
+        --data '{"file_id": "74c20912-bae7-4f29-b66b-501a8e1d7c96"}'
+responses:
+  - label: "200"
+    lang: json
+    code: |
+      {
+        "id": "2664878c-f953-4ee1-a45c-dc9d6e1aba70",
+        "name": "Team handbook",
+        "description": "How our team works: onboarding, support hours and tools",
+        "files": [{ "id": "74c20912-bae7-4f29-b66b-501a8e1d7c96", "filename": "holidays.md" }]
+      }
+---
+
+[Upload the file](/api/upload-file) first. Then add it with its ID. The user must have write access to the knowledge base.
+
+## Path
+
+<Param name="id" type="string" location="path" required>
+  The knowledge base ID. `GET /api/v1/knowledge/` lists the knowledge bases and their IDs.
+</Param>
+
+## Body
+
+<Param name="file_id" type="string" required>
+  The ID of an uploaded file.
+</Param>
+
+## Related endpoints
+
+| Endpoint | Use |
+|---|---|
+| `POST /api/v1/knowledge/create` | Create a knowledge base, with `name` and `description` |
+| `POST /api/v1/knowledge/{id}/files/batch/add` | Add many files at once |
+| `POST /api/v1/knowledge/{id}/file/remove` | Remove a file |

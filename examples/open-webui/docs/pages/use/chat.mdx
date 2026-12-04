@@ -1,0 +1,53 @@
+---
+title: Chat basics
+description: Choose a model, add files and knowledge, and use the shortcut keys in the message box.
+verified:
+  commit: "926f826"
+  method: Read the code at v0.13.5 and ran it on a local demo stack
+---
+
+<Clip name="start-a-chat" alt="Choosing the Handbook helper model, typing How does onboarding work, and the reply streaming in." />
+
+## Start a chat
+
+1. Select **New Chat** at the top left.
+2. Select the model name above the message box, then choose a model.
+3. Type your message and press Enter.
+
+<Screenshot name="chat" alt="A chat with the Handbook helper model that answers a question about support hours." />
+
+To ask two models at once, open the model list, turn on **Compare** and choose a second model. Each one answers in its own column. An admin can turn this off for a group.
+
+## Add context to a message
+
+Select **+** in the message box to add more than text.
+
+| Item | What it adds |
+|---|---|
+| **Upload Files** | Files from your computer, such as PDFs, documents and images |
+| **Attach Webpage** | The text of a web page |
+| **Attach Knowledge** | A [knowledge base](/use/knowledge), so the model answers from its documents |
+| **Attach Notes** | One of your notes |
+| **Reference Chats** | An earlier chat |
+
+The **Integrations** menu turns on features for this message only, such as **Web Search**, **Image** and **Code Interpreter**. An admin must turn each feature on first. Refer to [Web search and images](/extend/web-search-images).
+
+## Shortcut keys in the message box
+
+| Type | To open |
+|---|---|
+| `/` | Built-in commands and your saved [prompts](/use/prompts-skills) |
+| `#` | Knowledge, files, folders and web addresses |
+| `@` | Models, to send the message to another model |
+| `$` | [Skills](/use/prompts-skills) |
+| `:` | Emoji |
+
+## Temporary chats
+
+A temporary chat is not saved to your history. Select **Temporary Chat** at the top right before you start, or open `/?temporary-chat=true`.
+
+An admin can turn off temporary chats for a group, or force every chat to be temporary.
+
+## Manage a chat
+
+Select **⋯** next to a chat in the sidebar to **Share**, **Download**, **Rename**, **Pin**, **Clone**, **Move**, **Archive** or **Delete** it. Downloads are JSON, plain text or PDF.

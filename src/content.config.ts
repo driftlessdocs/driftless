@@ -5,7 +5,7 @@ import { z } from 'astro/zod';
 const example = z.object({ label: z.string(), lang: z.string(), code: z.string() });
 
 const docs = defineCollection({
-  loader: glob({ pattern: '**/*.mdx', base: './docs/pages' }),
+  loader: glob({ pattern: '**/*.mdx', base: `${process.env.DRIFTLESS_ROOT ?? '.'}/docs/pages` }),
   schema: z.object({
     // Title and description may be left out: the entry in docs/nav.ts supplies them.
     title: z.string().optional(),

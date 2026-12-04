@@ -6,9 +6,9 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { basename, join } from 'node:path';
-import config from '../driftless.config.ts';
+import { at, config } from './lib/site.mjs';
 
-const dir = 'docs/diagrams';
+const dir = at('docs/diagrams');
 const tokens = Object.fromEntries(Object.entries(config.diagrams.palette).map(([k, v]) => [k.toLowerCase(), v]));
 const unknown = new Set();
 const hex = (r, g, b) => `#${[r, g, b].map((n) => Number(n).toString(16).padStart(2, '0')).join('')}`;

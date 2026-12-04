@@ -1,0 +1,65 @@
+---
+title: Install with Docker
+description: Run Open WebUI in one container, with its data in a Docker volume.
+verified:
+  commit: "926f826"
+  method: Read the code at v0.13.5 and ran the image locally
+---
+
+Docker is the quickest way to run Open WebUI. The image holds the web app, the API and a local embedding model.
+
+## Before you start
+
+- Docker on the server.
+- A model provider, such as Ollama on the same server, or an API key for an OpenAI-compatible service. You can also add it after the install.
+
+## Run the container
+
+<Steps>
+  <Step title="Start Open WebUI">
+    ```bash
+    docker run -d -p 3000:8080 \
+      --add-host=host.docker.internal:host-gateway \
+      -v open-webui:/app/backend/data \
+      --name open-webui \
+      ghcr.io/open-webui/open-webui:v0.13.5
+    ```
+
+    The app listens on port 8080 inside the container. This command publishes it on port 3000. The `open-webui` volume keeps the database, uploads and the vector database.
+  </Step>
+  <Step title="Open the app">
+    Go to `http://localhost:3000`. The first start can take a minute while the app loads the embedding model.
+  </Step>
+  <Step title="Create the admin account">
+    Follow [First run](/get-started/first-run).
+  </Step>
+</Steps>
+
+## Choose an image tag
+
+| Tag | Use it for |
+|---|---|
+| `v0.13.5` | A fixed release. Use this in production, so updates happen only when you change the tag. |
+| `main` | The latest build from the main branch. |
+| `cuda` | A server with an NVIDIA GPU, for faster local embeddings. |
+| `ollama` | Open WebUI and Ollama in one container. |
+| `slim` | A smaller image without the bundled embedding model. |
+
+## Reach Ollama on the host
+
+Inside the container, `localhost` is the container itself. The `--add-host` option lets the container reach the host as `host.docker.internal`. In the image, the default Ollama address is `http://host.docker.internal:11434`.
+
+To use another address, add `-e OLLAMA_BASE_URL=http://<host>:11434` to the command.
+
+## Check that it works
+
+The image has a health check. `docker ps` shows the container as `healthy`, and `http://localhost:3000/health` returns `{"status": true}`.
+
+## Update
+
+```bash
+docker pull ghcr.io/open-webui/open-webui:<new tag>
+docker rm -f open-webui
+```
+
+Then run the `docker run` command again with the new tag. Your data stays in the volume.

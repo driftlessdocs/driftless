@@ -1,0 +1,221 @@
+{
+  "$comment": "Open WebUI source files behind each page, at product.ref (v0.13.5).",
+  "pages": {
+    "introduction": {
+      "type": "concept",
+      "sources": [
+        "README.md",
+        "backend/open_webui/config.py",
+        "backend/open_webui/utils/models.py"
+      ],
+      "visuals": [
+        "diagram: architecture",
+        "screenshot: home"
+      ]
+    },
+    "about": {
+      "type": "concept",
+      "sources": [],
+      "visuals": []
+    },
+    "get-started/docker": {
+      "type": "how-to",
+      "sources": [
+        "Dockerfile",
+        "backend/start.sh",
+        "backend/open_webui/env.py",
+        "backend/open_webui/config.py"
+      ],
+      "visuals": []
+    },
+    "get-started/pip": {
+      "type": "how-to",
+      "sources": [
+        "pyproject.toml",
+        "backend/open_webui/__init__.py",
+        "backend/open_webui/env.py"
+      ],
+      "visuals": []
+    },
+    "get-started/first-run": {
+      "type": "how-to",
+      "sources": [
+        "backend/open_webui/routers/auths.py",
+        "backend/open_webui/config.py",
+        "src/routes/auth/+page.svelte"
+      ],
+      "visuals": []
+    },
+    "get-started/connect": {
+      "type": "how-to",
+      "sources": [
+        "backend/open_webui/routers/openai.py",
+        "backend/open_webui/routers/ollama.py",
+        "backend/open_webui/utils/models.py",
+        "src/lib/components/admin/Settings/Connections.svelte",
+        "backend/open_webui/config.py"
+      ],
+      "visuals": [
+        "screenshot: connections"
+      ]
+    },
+    "use/chat": {
+      "type": "how-to",
+      "sources": [
+        "src/lib/components/chat/Chat.svelte",
+        "src/lib/components/chat/MessageInput/InputMenu.svelte",
+        "src/lib/components/chat/MessageInput/CommandSuggestionList.svelte",
+        "src/lib/components/chat/ModelSelector.svelte",
+        "src/lib/components/layout/Sidebar/ChatMenu.svelte"
+      ],
+      "visuals": [
+        "clip: start-a-chat",
+        "screenshot: chat"
+      ]
+    },
+    "use/folders-sharing": {
+      "type": "how-to",
+      "sources": [
+        "backend/open_webui/routers/folders.py",
+        "backend/open_webui/routers/chats.py",
+        "src/lib/components/chat/ShareChatModal.svelte"
+      ],
+      "visuals": []
+    },
+    "use/custom-models": {
+      "type": "how-to",
+      "sources": [
+        "backend/open_webui/routers/models.py",
+        "backend/open_webui/models/models.py",
+        "src/lib/components/workspace/Models/ModelEditor.svelte"
+      ],
+      "visuals": [
+        "screenshot: model-editor"
+      ]
+    },
+    "use/knowledge": {
+      "type": "concept",
+      "sources": [
+        "backend/open_webui/routers/knowledge.py",
+        "backend/open_webui/routers/retrieval.py",
+        "backend/open_webui/retrieval/utils.py",
+        "src/lib/components/admin/Settings/Documents.svelte",
+        "backend/open_webui/config.py"
+      ],
+      "visuals": [
+        "diagram: rag-flow",
+        "screenshot: knowledge",
+        "screenshot: documents"
+      ]
+    },
+    "use/prompts-skills": {
+      "type": "how-to",
+      "sources": [
+        "backend/open_webui/routers/prompts.py",
+        "backend/open_webui/routers/skills.py",
+        "src/lib/utils/index.ts"
+      ],
+      "visuals": [
+        "screenshot: prompts"
+      ]
+    },
+    "extend/overview": {
+      "type": "concept",
+      "sources": [
+        "backend/open_webui/utils/plugin.py",
+        "backend/open_webui/routers/functions.py",
+        "backend/open_webui/routers/tools.py",
+        "backend/open_webui/routers/pipelines.py",
+        "backend/open_webui/events.py"
+      ],
+      "visuals": [
+        "diagram: extension-points",
+        "screenshot: functions"
+      ]
+    },
+    "extend/web-search-images": {
+      "type": "how-to",
+      "sources": [
+        "backend/open_webui/routers/retrieval.py",
+        "backend/open_webui/routers/images.py",
+        "src/lib/components/admin/Settings/WebSearch.svelte",
+        "backend/open_webui/config.py"
+      ],
+      "visuals": [
+        "screenshot: web-search"
+      ]
+    },
+    "admin/users": {
+      "type": "how-to",
+      "sources": [
+        "backend/open_webui/routers/users.py",
+        "backend/open_webui/routers/groups.py",
+        "backend/open_webui/utils/access_control/__init__.py",
+        "src/lib/components/admin/Users/Groups/Permissions.svelte"
+      ],
+      "visuals": [
+        "screenshot: users",
+        "screenshot: groups"
+      ]
+    },
+    "admin/sign-in": {
+      "type": "reference",
+      "sources": [
+        "backend/open_webui/config.py",
+        "backend/open_webui/utils/oauth.py",
+        "backend/open_webui/routers/auths.py",
+        "backend/open_webui/routers/scim.py"
+      ],
+      "visuals": [
+        "screenshot: authentication"
+      ]
+    },
+    "admin/configuration": {
+      "type": "reference",
+      "sources": [
+        "backend/open_webui/env.py",
+        "backend/open_webui/config.py"
+      ],
+      "visuals": []
+    },
+    "api/overview": {
+      "type": "reference",
+      "sources": [
+        "backend/open_webui/main.py",
+        "backend/open_webui/utils/auth.py",
+        "backend/open_webui/routers/auths.py"
+      ],
+      "visuals": []
+    },
+    "api/chat-completions": {
+      "type": "reference",
+      "sources": [
+        "backend/open_webui/main.py",
+        "backend/open_webui/utils/chat.py"
+      ],
+      "visuals": []
+    },
+    "api/models": {
+      "type": "reference",
+      "sources": [
+        "backend/open_webui/main.py",
+        "backend/open_webui/utils/models.py"
+      ],
+      "visuals": []
+    },
+    "api/upload-file": {
+      "type": "reference",
+      "sources": [
+        "backend/open_webui/routers/files.py"
+      ],
+      "visuals": []
+    },
+    "api/knowledge-add-file": {
+      "type": "reference",
+      "sources": [
+        "backend/open_webui/routers/knowledge.py"
+      ],
+      "visuals": []
+    }
+  }
+}

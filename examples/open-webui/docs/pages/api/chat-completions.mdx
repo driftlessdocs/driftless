@@ -1,0 +1,86 @@
+---
+title: Chat completions
+description: Send messages to a model and get a reply, in the OpenAI chat completions format.
+method: POST
+path: /api/chat/completions
+verified:
+  commit: "926f826"
+  method: Ran the requests on a local demo stack
+requests:
+  - label: cURL
+    lang: bash
+    code: |
+      curl https://<your host>/api/chat/completions \
+        --header 'Authorization: Bearer sk-...' \
+        --header 'Content-Type: application/json' \
+        --data '{
+          "model": "handbook-helper",
+          "messages": [{"role": "user", "content": "When is support open?"}]
+        }'
+  - label: With knowledge
+    lang: bash
+    code: |
+      curl https://<your host>/api/chat/completions \
+        --header 'Authorization: Bearer sk-...' \
+        --header 'Content-Type: application/json' \
+        --data '{
+          "model": "demo-assistant",
+          "messages": [{"role": "user", "content": "When is support open?"}],
+          "files": [{"type": "collection", "id": "<knowledge id>"}]
+        }'
+responses:
+  - label: "200"
+    lang: json
+    code: |
+      {
+        "id": "chatcmpl-demo",
+        "object": "chat.completion",
+        "model": "demo-assistant",
+        "choices": [{
+          "index": 0,
+          "message": { "role": "assistant", "content": "Support is open Monday to Friday, 08:00 to 18:00 ..." },
+          "finish_reason": "stop"
+        }],
+        "usage": { "prompt_tokens": 12, "completion_tokens": 48, "total_tokens": 60 }
+      }
+  - label: Stream
+    lang: text
+    code: |
+      data: {"object":"chat.completion.chunk","choices":[{"index":0,"delta":{"content":"Support "}}]}
+
+      data: {"object":"chat.completion.chunk","choices":[{"index":0,"delta":{"content":"is "}}]}
+
+      data: [DONE]
+---
+
+The request uses the OpenAI format. Open WebUI adds the custom model's system prompt, knowledge and filters, then sends the request to the model's provider.
+
+Also available at `/api/v1/chat/completions`.
+
+## Body
+
+<Param name="model" type="string" required>
+  A model ID from [List models](/api/models). It can be a base model or a [custom model](/use/custom-models).
+</Param>
+
+<Param name="messages" type="object[]" required>
+  The conversation, as `{ "role", "content" }` objects. Roles are `system`, `user` and `assistant`.
+</Param>
+
+<Param name="stream" type="boolean">
+  `true` returns server-sent events, one chunk per piece of text, ending with `data: [DONE]`. The default is `false`.
+</Param>
+
+<Param name="files" type="object[]">
+  Context for the model, as `{ "type", "id" }` objects. Use `"type": "file"` for an [uploaded file](/api/upload-file) and `"type": "collection"` for a knowledge base.
+</Param>
+
+<Param name="tool_ids" type="string[]">
+  Tools that the model can call.
+</Param>
+
+<Param name="features" type="object">
+  Features for this request, such as `{ "web_search": true }`. An admin must turn each feature on first.
+</Param>
+
+Other OpenAI parameters, such as `temperature` and `max_tokens`, pass through to the provider.

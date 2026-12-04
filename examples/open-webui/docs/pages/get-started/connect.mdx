@@ -1,0 +1,55 @@
+---
+title: Connect a model provider
+description: Add Ollama or an OpenAI-compatible API, so that its models appear in the model selector.
+verified:
+  commit: "926f826"
+  method: Read the code at v0.13.5 and ran it on a local demo stack
+---
+
+Open WebUI lists models from each connection. With no connection, the model selector is empty.
+
+## Before you start
+
+- The admin role.
+- The address of an Ollama server, or the base URL and key of an OpenAI-compatible API.
+
+## Add a connection
+
+1. Select your name at the bottom left, then select **Admin Panel**.
+2. Go to **Settings**, then select **Connections**.
+3. Under **OpenAI API** or **Ollama API**, select **Add Connection**.
+4. Enter the URL and, for an OpenAI-compatible API, the key.
+5. Select **Save**.
+
+<Screenshot name="connections" alt="The Connections settings with an OpenAI API connection and the Ollama API turned off." />
+
+The models from the new connection now appear in the model selector.
+
+## Connection options
+
+| Option | What it does |
+|---|---|
+| Prefix ID | Adds a prefix to each model ID, so that models with the same name from two connections stay apart. |
+| Model IDs | Shows only the models that you list. Leave it empty to show all of them. |
+| Tags | Labels the models, so that people can filter them. |
+| Enable | Turns the connection on or off without deleting it. |
+
+## Set connections with environment variables
+
+You can also set connections when you start Open WebUI. Separate more than one value with `;`.
+
+```bash
+OPENAI_API_BASE_URLS="https://api.openai.com/v1;https://api.example.com/v1"
+OPENAI_API_KEYS="sk-first;sk-second"
+OLLAMA_BASE_URLS="http://gpu-1:11434;http://gpu-2:11434"
+```
+
+These values set up a new install. After the first start, the values saved in **Connections** win. Refer to [Configuration reference](/admin/configuration).
+
+## If it does not work
+
+| Problem | Fix |
+|---|---|
+| No models appear | Select **Refresh** in **Connections**. If **Cache Base Model List** is on, the list changes only when you save settings or restart. |
+| Ollama is not found in Docker | Use `http://host.docker.internal:11434` and start the container with `--add-host=host.docker.internal:host-gateway`. |
+| A model is missing | Check the connection's **Model IDs** list. |

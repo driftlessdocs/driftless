@@ -5,7 +5,7 @@ import { join } from 'node:path';
 
 interface Props { name: string; alt: string; caption?: string }
 const { name, alt, caption } = Astro.props;
-const svg = readFileSync(join(process.cwd(), 'docs/diagrams', `${name}.svg`), 'utf8');
+const svg = readFileSync(join(process.env.DRIFTLESS_ROOT ?? process.cwd(), 'docs/diagrams', `${name}.svg`), 'utf8');
 ---
 <figure class="figure diagram">
   <div class="diagram-canvas" role="img" aria-label={alt} tabindex="0" set:html={svg} />

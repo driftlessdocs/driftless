@@ -1,0 +1,57 @@
+---
+title: Upload a file
+description: Upload a file, and optionally process it so that chats and knowledge bases can use it.
+method: POST
+path: /api/v1/files/
+verified:
+  commit: "926f826"
+  method: Ran the requests on a local demo stack
+requests:
+  - label: cURL
+    lang: bash
+    code: |
+      curl 'https://<your host>/api/v1/files/?process=true' \
+        --header 'Authorization: Bearer sk-...' \
+        --form 'file=@holidays.md'
+responses:
+  - label: "200"
+    lang: json
+    code: |
+      {
+        "id": "74c20912-bae7-4f29-b66b-501a8e1d7c96",
+        "filename": "holidays.md",
+        "data": { "status": "pending" },
+        "meta": { "name": "holidays.md", "content_type": "text/markdown", "size": 50 }
+      }
+---
+
+Send the file as `multipart/form-data`. Keep the `id` from the response. You need it to [add the file to a knowledge base](/api/knowledge-add-file), or to attach it to a chat.
+
+## Body
+
+<Param name="file" type="file" required>
+  The file to upload.
+</Param>
+
+<Param name="metadata" type="string">
+  Extra metadata, as a JSON string.
+</Param>
+
+## Query
+
+<Param name="process" type="boolean" location="query">
+  `true` extracts the text and embeds it for retrieval. The default is `true`.
+</Param>
+
+<Param name="process_in_background" type="boolean" location="query">
+  `true` returns at once and processes the file afterwards. The default is `true`.
+</Param>
+
+## Check processing
+
+```bash
+curl 'https://<your host>/api/v1/files/<file id>/process/status' \
+  --header 'Authorization: Bearer sk-...'
+```
+
+Add `?stream=true` to get updates as server-sent events until processing ends.

@@ -10,13 +10,13 @@ Images must be repeatable, so every capture is defined in `driftless.config.ts` 
 ## Before you start
 
 - The app must run, at `capture.appUrl` or at `APP_URL`. Use demo or seed data. Never capture customer data, real names, keys or internal hostnames.
-- Playwright needs a browser once: `npx playwright install chromium`. Or set `CHROMIUM_PATH` to an installed Chromium.
+- Playwright needs a browser once: `npx playwright install chromium`. Or set `CHROMIUM_PATH` to an installed Chromium. Clips also need `npx playwright install ffmpeg`.
 - Clips need `ffmpeg` to trim the page load and to make GIFs.
 
 ## Add a screenshot
 
 1. Add a view to `capture.views`: `{ name, path }`. Add `selector` to capture one element, such as a dialog. Add `prepare: async (page) => { ... }` for clicks that must happen first.
-2. If the app keeps its theme or demo mode in storage, set it in `capture.init`.
+2. If the app keeps its theme or demo mode in storage, set it in `capture.init`. If it needs a sign-in, do it once in `capture.setup` (it runs in Node) and pass the session to `init`. If the app has no demo data, write a seed script, and a mock server for any paid API it calls. The Open WebUI example in `examples/open-webui/demo` shows both.
 3. Run `npm run screenshots -- <name>`. It writes `public/product/<name>-light.webp` and `-dark.webp`.
 4. Look at both images. Check that the control the page talks about is in view.
 5. Add it to the page: `<Screenshot name="<name>" alt="..." />`. Add `screenshot: <name>` to the page's `visuals` in the source map.

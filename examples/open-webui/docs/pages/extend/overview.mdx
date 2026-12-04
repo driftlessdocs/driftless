@@ -1,0 +1,53 @@
+---
+title: Tools, functions and pipelines
+description: Open WebUI has four ways to add your own code. Each one runs in a different place and does a different job.
+verified:
+  commit: "926f826"
+  method: Read the code at v0.13.5 and ran it on a local demo stack
+---
+
+<Diagram name="extension-points" alt="A chat request passes through filter functions on the way in, then goes to the model. A pipe function or a pipelines server can act as the model. The model can call tools and external tool servers. On the way out, the reply passes through filter functions again, and action functions add buttons under the message." caption="Where each kind of extension runs during a chat" />
+
+## Which one to use
+
+| You want to | Use | Who can add it |
+|---|---|---|
+| Let a model call your code, such as a search or a calculation | A **tool** | Users with workspace access |
+| Connect a tool service that you already run | An **external tool server** (OpenAPI or MCP) | Admins |
+| Change every request or reply, such as to remove personal data | A **filter** function | Admins |
+| Add your own "model" that runs Python, or calls another API | A **pipe** function | Admins |
+| Add a button under each reply | An **action** function | Admins |
+| Run heavy or isolated code on another server | A **pipelines** server | Admins |
+
+## Tools
+
+A tool is a Python file with a `Tools` class. Each method becomes a function that the model can call. Settings that the tool needs, such as an API key, go in **Valves**.
+
+Go to **Workspace** > **Tools** to create one, or select **Import from URL**. Then turn it on for a chat in the **Tools** menu, or add it to a [custom model](/use/custom-models).
+
+<Callout type="warning">
+Tools and functions run Python inside the Open WebUI server, with its permissions. Add only code that you trust.
+</Callout>
+
+## External tool servers
+
+An admin can connect a running tool service in **Admin Panel** > **Settings** > **Integrations**, under **External Tool Servers**. The server type is **OpenAPI** or **MCP**.
+
+## Functions
+
+Functions are Python files that only admins can add, in **Admin Panel** > **Functions**. Open WebUI reads the class name to decide the type.
+
+<Screenshot name="functions" alt="The Functions page in the Admin Panel, with no functions yet." />
+
+| Class | Type | What it does |
+|---|---|---|
+| `Pipe` | Pipe | Appears in the model selector as a model. Your code produces the reply. |
+| `Filter` | Filter | `inlet` changes the request before the model. `outlet` changes the reply after it. A filter can be global or set per model. |
+| `Action` | Action | Adds a button under each reply. |
+| `Event` | Event | Runs when something happens in Open WebUI, such as a new user or a changed setting. It gets the same events as webhooks. |
+
+Turn a function on with its switch. To turn off all functions, set `ENABLE_FUNCTIONS=False`.
+
+## Pipelines
+
+Pipelines run on a separate server, so heavy code does not slow down Open WebUI. You add the pipelines server as an [OpenAI connection](/get-started/connect). Then manage its pipelines in **Admin Panel** > **Settings** > **Pipelines**, where you can upload a pipeline or install one from a GitHub URL.

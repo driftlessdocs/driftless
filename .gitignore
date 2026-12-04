@@ -6,3 +6,6 @@ public/fonts
 .env*
 .product
 .upstream-report.md
+examples/*/dist
+examples/*/public/fonts
+examples/*/.astro

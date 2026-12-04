@@ -1,0 +1,45 @@
+---
+title: First run
+description: The first account you create becomes the admin. After that, new accounts wait for approval.
+verified:
+  commit: "926f826"
+  method: Read the code at v0.13.5 and ran it on a local demo stack
+---
+
+## Create the admin account
+
+<Steps>
+  <Step title="Open the app">
+    On a new install, Open WebUI shows **Welcome to your AI home.** Select **Get started**.
+  </Step>
+  <Step title="Enter your details">
+    Enter your name, email and a password, then select **Create Admin Account**.
+  </Step>
+  <Step title="Sign in">
+    Open WebUI signs you in and opens a new chat.
+  </Step>
+</Steps>
+
+The first account always gets the **admin** role. When it is created, Open WebUI turns off **New Sign Ups**. You can turn sign-ups on again in [Users, groups and permissions](/admin/users).
+
+## What happens to the next people
+
+When sign-ups are on, each new account gets the default role, which is **pending**. A pending user sees **Your account is awaiting administrator approval.** until an admin changes the role.
+
+| Role | Can do |
+|---|---|
+| admin | Everything, including settings, users and functions |
+| user | Chat, and anything their groups allow |
+| pending | Nothing until approved |
+
+## Single-user mode
+
+For a personal install, you can turn off sign-in. Start Open WebUI with `WEBUI_AUTH=False` on a new install. It creates one admin account and never asks you to sign in.
+
+<Callout type="warning">
+`WEBUI_AUTH=False` works only when no accounts exist yet. Do not use it on a server that other people can reach.
+</Callout>
+
+## Next steps
+
+- [Connect a model provider](/get-started/connect)

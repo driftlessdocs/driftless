@@ -6,7 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import config from '../driftless.config.ts';
+import { at, config } from './lib/site.mjs';
 
 const repo = resolve(process.env.PRODUCT_REPO ?? config.product.path);
 const ref = process.env.PRODUCT_REF ?? config.product.ref;
@@ -19,7 +19,7 @@ const git = (...a) => run('git', ['-C', repo, ...a]);
 
 if (!args.has('--no-fetch')) git('fetch', '--quiet', 'origin');
 const head = git('rev-parse', '--short', ref);
-const map = JSON.parse(readFileSync('docs/source-map.json', 'utf8')).pages;
+const map = JSON.parse(readFileSync(at('docs/source-map.json'), 'utf8')).pages;
 
 const stale = [];
 const broken = [];
@@ -27,7 +27,7 @@ let written = 0;
 let unverified = [];
 
 for (const [slug, entry] of Object.entries(map)) {
-  const file = join('docs/pages', `${slug}.mdx`);
+  const file = at('docs/pages', `${slug}.mdx`);
   if (!existsSync(file)) continue;
   written += 1;
   const text = readFileSync(file, 'utf8');

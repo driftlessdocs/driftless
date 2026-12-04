@@ -62,6 +62,10 @@ This also installs the drawio-design and ste80-humanizer plugins. Plugin auto-up
 | `npm run check:sources` | Check the source map against the product repo. |
 | `npm run check:drift` | List pages whose product files changed. Add `-- --issue` to update the GitHub issue. |
 
+## Example
+
+`examples/open-webui` is a full example: unofficial docs for Open WebUI, with a demo stack that makes every screenshot repeatable. Run it with `npm run example:dev`. See its [README](examples/open-webui/README.md).
+
 ## Deploy
 
 Any static host works: Cloudflare Pages, Netlify, Vercel, Azure Static Web Apps, or GitHub Pages with a custom domain. Build with `npm run build` and publish `dist/`. Serve the site from the root of a domain or subdomain.

@@ -1,0 +1,40 @@
+---
+title: Introduction
+description: Open WebUI is a self-hosted chat interface for AI models. You run it on your own server and connect it to the model providers you choose.
+verified:
+  commit: "926f826"
+  method: Read the code at v0.13.5 and ran it on a local demo stack
+---
+
+Open WebUI gives your team one place to chat with models from Ollama, OpenAI and any OpenAI-compatible API. It adds documents, custom models, user management and an API on top.
+
+<Screenshot name="home" alt="The Open WebUI home page with a message box and a model selector." />
+
+<CardGroup>
+  <Card title="Install with Docker" href="/get-started/docker" icon="container">Run it in one container.</Card>
+  <Card title="Connect a model provider" href="/get-started/connect" icon="plug">Add Ollama or an OpenAI-compatible API.</Card>
+</CardGroup>
+
+## How it fits together
+
+Open WebUI is one web app with its own database. It does not run models itself. It sends each request to a model provider that you connect.
+
+<Diagram name="architecture" alt="People use Open WebUI in a browser. Open WebUI stores users, chats and settings in its database, and document chunks in a vector database. It sends chat requests to model providers such as Ollama or an OpenAI-compatible API. Your own code can call the Open WebUI API with an API key." caption="The parts of an Open WebUI deployment" />
+
+| Part | Default | Change it with |
+|---|---|---|
+| Database | SQLite file in the data folder | `DATABASE_URL` |
+| Vector database | Chroma, in the data folder | `VECTOR_DB` |
+| Embedding model | `sentence-transformers/all-MiniLM-L6-v2`, run locally | `RAG_EMBEDDING_ENGINE`, `RAG_EMBEDDING_MODEL` |
+| Model providers | Ollama on port 11434, if it can reach it | **Connections** in the admin settings |
+
+## What you can do
+
+| Area | What it does |
+|---|---|
+| [Chat](/use/chat) | Talk to any connected model. Attach files, web pages and knowledge. |
+| [Custom models](/use/custom-models) | Save a base model with a system prompt, knowledge and tools. |
+| [Knowledge](/use/knowledge) | Upload documents so that models answer from them, with citations. |
+| [Extensions](/extend/overview) | Add tools, functions and pipelines written in Python. |
+| [Administration](/admin/users) | Approve users, make groups and control what each group can do. |
+| [API](/api/overview) | Call models and manage files from your own code. |

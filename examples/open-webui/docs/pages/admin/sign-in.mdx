@@ -1,0 +1,55 @@
+---
+title: Sign-in options
+description: Let people sign in with OAuth or OpenID Connect, LDAP, or a header from your proxy, and sync users with SCIM.
+verified:
+  commit: "926f826"
+  method: Read the code at v0.13.5
+---
+
+Email and password sign-in is on by default. You can add other methods, or turn the form off.
+
+<Screenshot name="authentication" alt="The Authentication settings with the default user role, sign-up, login form and API key options." />
+
+## OAuth and OpenID Connect
+
+Set these environment variables, then restart Open WebUI. OAuth settings always come from the environment.
+
+| Provider | Variables |
+|---|---|
+| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` |
+| Microsoft | `MICROSOFT_CLIENT_ID`, `MICROSOFT_CLIENT_SECRET`, `MICROSOFT_CLIENT_TENANT_ID` |
+| GitHub | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` |
+| Any OpenID Connect provider | `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, `OPENID_PROVIDER_URL`, and `OAUTH_PROVIDER_NAME` for the button label |
+
+Register this redirect address with the provider:
+
+```text
+https://<your host>/oauth/<provider>/login/callback
+```
+
+| Variable | Default | What it does |
+|---|---|---|
+| `ENABLE_OAUTH_SIGNUP` | `False` | Creates an account the first time someone signs in with OAuth |
+| `ENABLE_OAUTH_ROLE_MANAGEMENT` | `False` | Sets roles from a claim in the token |
+| `ENABLE_OAUTH_GROUP_MANAGEMENT` | `False` | Sets groups from a claim in the token |
+| `ENABLE_LOGIN_FORM` | `True` | Shows the email and password form. Set it to `False` to allow only OAuth. |
+
+## LDAP
+
+Set `ENABLE_LDAP=True` and the `LDAP_SERVER_HOST` and related variables. Or turn on **LDAP** in **Settings** > **Authentication** and enter the server details there.
+
+## Trusted header
+
+If a proxy in front of Open WebUI already signs people in, it can send their email in a header. Set `WEBUI_AUTH_TRUSTED_EMAIL_HEADER` to the header name.
+
+<Callout type="warning">
+Use a trusted header only when every request passes through your proxy. Otherwise anyone can send the header and sign in as anyone.
+</Callout>
+
+## SCIM
+
+SCIM 2.0 lets your identity provider create, update and remove users and groups. Set `ENABLE_SCIM=True` and `SCIM_TOKEN`. The SCIM endpoint is `/api/v1/scim/v2`.
+
+## Two-factor authentication
+
+Set `ENABLE_MFA=True` to let users add a second factor to their accounts.

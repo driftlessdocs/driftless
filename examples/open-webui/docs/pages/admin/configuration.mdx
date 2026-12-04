@@ -1,0 +1,68 @@
+---
+title: Configuration reference
+description: The main environment variables, their defaults, and how they interact with settings saved in the app.
+verified:
+  commit: "926f826"
+  method: Read the code at v0.13.5
+---
+
+## Environment variables and saved settings
+
+Open WebUI reads environment variables when it starts. On the first start, it saves many of them to its database. After that, values saved in the admin settings win over the environment.
+
+| Variable | Default | Effect |
+|---|---|---|
+| `ENABLE_PERSISTENT_CONFIG` | `True` | Set to `False` to read those settings from the environment on every start |
+
+## Core
+
+| Variable | Default | What it sets |
+|---|---|---|
+| `WEBUI_SECRET_KEY` | Generated on first start | The key that signs sessions. Set it yourself when you run more than one copy. |
+| `DATA_DIR` | `/app/backend/data` in Docker | Where the database, uploads and vector database live |
+| `DATABASE_URL` | SQLite in `DATA_DIR` | A PostgreSQL connection string, for larger installs |
+| `WEBUI_NAME` | `Open WebUI` | The name in the browser title |
+| `WEBUI_AUTH` | `True` | Set to `False` for single-user mode on a new install |
+| `ENV` | `prod` in Docker, `dev` otherwise | `dev` serves the API docs at `/docs` |
+
+## Model providers
+
+| Variable | Default | What it sets |
+|---|---|---|
+| `ENABLE_OLLAMA_API` | `True` | Ollama connections |
+| `OLLAMA_BASE_URL(S)` | `http://localhost:11434`, or `http://host.docker.internal:11434` in Docker | Ollama addresses, separated by `;` |
+| `ENABLE_OPENAI_API` | `True` | OpenAI-compatible connections |
+| `OPENAI_API_BASE_URL(S)` | `https://api.openai.com/v1` | API base URLs, separated by `;` |
+| `OPENAI_API_KEY(S)` | Empty | API keys, in the same order as the URLs |
+
+## Accounts
+
+| Variable | Default | What it sets |
+|---|---|---|
+| `ENABLE_SIGNUP` | `True` | New sign-ups. The first account turns this off. |
+| `DEFAULT_USER_ROLE` | `pending` | The role of new accounts |
+| `ENABLE_API_KEYS` | `False` | API keys for users |
+
+## Knowledge and RAG
+
+| Variable | Default |
+|---|---|
+| `VECTOR_DB` | `chroma` |
+| `RAG_EMBEDDING_ENGINE` | Empty (local sentence-transformers) |
+| `RAG_EMBEDDING_MODEL` | `sentence-transformers/all-MiniLM-L6-v2` |
+| `CHUNK_SIZE` / `CHUNK_OVERLAP` | `1024` / `100` |
+| `RAG_TOP_K` | `10` |
+| `ENABLE_RAG_HYBRID_SEARCH` | `False` |
+
+Other vector databases include `pgvector`, `qdrant`, `milvus`, `opensearch`, `elasticsearch`, `weaviate` and `pinecone`.
+
+## Features
+
+| Variable | Default |
+|---|---|
+| `ENABLE_WEB_SEARCH` | `False` |
+| `ENABLE_IMAGE_GENERATION` | `False` |
+| `ENABLE_CHANNELS` | `False` |
+| `ENABLE_NOTES` | `True` |
+| `ENABLE_FUNCTIONS` | `True` |
+| `OFFLINE_MODE` | `False`. Set to `True` to stop downloads from the internet, such as embedding models. |

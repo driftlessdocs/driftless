@@ -1,0 +1,73 @@
+---
+title: Overview and API keys
+description: Turn on API keys, create one, and send it as a bearer token with each request.
+verified:
+  commit: "926f826"
+  method: Read the code at v0.13.5 and ran the requests on a local demo stack
+---
+
+The Open WebUI API uses the same address as the app. The chat endpoints follow the OpenAI format, so most OpenAI client libraries work with a changed base URL.
+
+## Turn on API keys
+
+API keys are off on a new install.
+
+1. Go to **Admin Panel** > **Settings** > **Authentication**.
+2. Turn on **API Keys**, then select **Save**.
+3. For users who are not admins, give their group the **API Keys** permission in [Users, groups and permissions](/admin/users).
+
+Or start Open WebUI with `ENABLE_API_KEYS=True`.
+
+## Create a key
+
+1. Select your name at the bottom left, then select **Settings**.
+2. Go to **Account**.
+3. Under **API keys**, create the key and copy it.
+
+Keys start with `sk-`. Each user has one key. Creating a new key replaces the old one.
+
+## Send the key
+
+Send the key in the `Authorization` header:
+
+```bash
+curl https://<your host>/api/models \
+  --header 'Authorization: Bearer sk-...'
+```
+
+A key acts as its user. It can do only what that user can do.
+
+## Use an OpenAI client
+
+```python
+from openai import OpenAI
+
+client = OpenAI(base_url="https://<your host>/api", api_key="sk-...")
+reply = client.chat.completions.create(
+    model="handbook-helper",
+    messages=[{"role": "user", "content": "When is support open?"}],
+)
+print(reply.choices[0].message.content)
+```
+
+## Endpoints
+
+| Area | Endpoints |
+|---|---|
+| Chat | [`POST /api/chat/completions`](/api/chat-completions), [`GET /api/models`](/api/models), `POST /api/embeddings` |
+| Files | [`POST /api/v1/files/`](/api/upload-file), `GET /api/v1/files/{id}/content`, `DELETE /api/v1/files/{id}` |
+| Knowledge | `POST /api/v1/knowledge/create`, [`POST /api/v1/knowledge/{id}/file/add`](/api/knowledge-add-file), `GET /api/v1/knowledge/` |
+| Ollama proxy | `/ollama/api/...`, for example `POST /ollama/api/chat` and `GET /ollama/api/tags` |
+| OpenAI proxy | `/openai/...`, for example `POST /openai/chat/completions` |
+
+## Interactive docs
+
+When `ENV=dev`, Open WebUI serves the full API at `/docs` and `/openapi.json`. This is the default for `open-webui serve`. The Docker image sets `ENV=prod`, so add `-e ENV=dev` to see them there.
+
+## Errors
+
+| Status | Meaning |
+|---|---|
+| `401` | The key is missing or not valid, or API keys are turned off. |
+| `403` | The user does not have permission. |
+| `404` | The model, file or knowledge base does not exist, or the user cannot see it. |

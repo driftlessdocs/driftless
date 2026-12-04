@@ -13,7 +13,13 @@ List each screen in `driftless.config.ts`:
 capture: {
   appUrl: 'http://127.0.0.1:3000',
   themes: ['light', 'dark'],
-  init: (theme) => localStorage.setItem('theme', theme),
+  // Optional: runs once in Node, for example to sign in. Its result is passed to init.
+  setup: async ({ appUrl }) => ({ token: await signIn(appUrl) }),
+  // Runs in the page before each load. It is sent to the browser as text, so use only its arguments.
+  init: (theme, data) => {
+    localStorage.setItem('theme', theme);
+    localStorage.setItem('token', data.token);
+  },
   views: [
     { name: 'home', path: '/' },
     { name: 'new-item', path: '/items', selector: '[role=dialog]',
@@ -26,7 +32,7 @@ capture: {
 Then run:
 
 ```bash
-npx playwright install chromium   # once
+npx playwright install chromium ffmpeg   # once
 npm run screenshots
 ```
 

@@ -1,6 +1,7 @@
 // Navigation helpers. Framework code: edit docs/nav.ts and driftless.config.ts instead.
-import config from '../../driftless.config';
-import { tabs } from '../../docs/nav';
+// @site is the site folder: the repo root, or DRIFTLESS_ROOT (see astro.config.mjs).
+import config from '@site/driftless.config';
+import { tabs } from '@site/docs/nav';
 import type { NavItem, NavPage, NavSection, NavTab } from './types';
 
 export type { NavItem, NavPage, NavSection, NavTab } from './types';
