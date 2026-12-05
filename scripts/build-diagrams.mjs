@@ -34,7 +34,11 @@ function clean(svg) {
     .replace(/<g([^>]*?)\sfont-family="[^"]*Mono[^"]*"/g, '<g class="d-mono"$1')
     .replace(/\sfont-family="[^"]*"/g, '')
     .replace(/font-family:\s*[^;"]+;?/g, '')
-    .replace(/\spointer-events="[^"]*"/g, '');
+    .replace(/\spointer-events="[^"]*"/g, '')
+    // draw.io adds a Google Fonts @import. The site serves its own fonts, so readers' browsers call no other host.
+    .replace(/@import\s+url\([^)]*\);?(&#xa;|\s)*/g, '')
+    .replace(/<style[^>]*>\s*<\/style>/g, '')
+    .replace(/<defs>\s*<\/defs>/g, '');
 }
 
 const temp = mkdtempSync(join(tmpdir(), 'driftless-diagrams-'));

@@ -5,7 +5,10 @@ import { join } from 'node:path';
 
 interface Props { name: string; alt: string; caption?: string }
 const { name, alt, caption } = Astro.props;
-const svg = readFileSync(join(process.env.DRIFTLESS_ROOT ?? process.cwd(), 'docs/diagrams', `${name}.svg`), 'utf8');
+// draw.io adds a Google Fonts @import. The site serves its own fonts, so drop it: readers' browsers then call no other host.
+const svg = readFileSync(join(process.env.DRIFTLESS_ROOT ?? process.cwd(), 'docs/diagrams', `${name}.svg`), 'utf8')
+  .replace(/@import\s+url\([^)]*\);?(&#xa;|\s)*/g, '')
+  .replace(/<style[^>]*>\s*<\/style>/g, '');
 ---
 <figure class="figure diagram">
   <div class="diagram-canvas" role="img" aria-label={alt} tabindex="0" set:html={svg} />

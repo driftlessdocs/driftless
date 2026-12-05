@@ -17,5 +17,11 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm run example:build
+      - name: Check that the built sites load nothing from other hosts (PRIVACY.md)
+        run: |
+          if grep -rEn '(@import url\("?|src="|url\()https?://' dist examples/*/dist; then
+            echo "A built page loads a file from another host. Serve it from the site, or update PRIVACY.md."
+            exit 1
+          fi
       - name: Check the upstream pins and diagram palette
         run: npm run upstream:check
