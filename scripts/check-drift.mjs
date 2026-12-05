@@ -1,14 +1,21 @@
 // Finds docs pages that may be out of date because their product sources changed.
 //
-// Drift mode (default): lists written pages whose sources changed after the commit in their
-// `verified` front matter.
+// Drift mode (default): lists written pages whose sources changed after the page was last checked.
 // Impact mode (PRODUCT_BASE set): lists written pages whose sources a pull request changes,
 // from the merge base of PRODUCT_BASE and PRODUCT_REF to PRODUCT_REF.
+//
+// It works with both layouts (see lib/site.mjs):
+// - separate: a page was checked at the commit in its `verified` front matter. Impact mode lists
+//   every page whose sources the change touches. The docs change is a separate pull request.
+// - in-app: docs and code share one history, so a page was checked at the last commit that changed it
+//   (or at its `verified` commit, if that is later). Impact mode lists only pages whose sources the
+//   change touches while the page itself stays unchanged. Pages that the change updates are listed apart.
 //
 // Usage: npm run check:drift                       print the report
 //        npm run check:drift -- --issue            also keep one "Docs drift" GitHub issue up to date
 //        npm run check:drift -- --json             print the result as JSON
 //        npm run check:drift -- --fail             exit with code 1 if a page needs review
+//                                                  (in-app impact mode: a source changed and its page did not)
 //        PRODUCT_BASE=main PRODUCT_REF=HEAD npm run check:drift    impact of one change
 //
 // The product repo is set in driftless.config.ts (override with PRODUCT_REPO and PRODUCT_REF).
@@ -16,10 +23,8 @@
 // The result shows possible staleness. It does not prove that a page is wrong.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { at, config } from './lib/site.mjs';
+import { at, config, layout, productRepo as repo, sitePrefix } from './lib/site.mjs';
 
-const repo = resolve(process.env.PRODUCT_REPO ?? config.product.path);
 const ref = process.env.PRODUCT_REF ?? config.product.ref;
 const base = process.env.PRODUCT_BASE;
 const args = new Set(process.argv.slice(2));
@@ -42,7 +47,14 @@ const map = JSON.parse(readFileSync(at('docs/source-map.json'), 'utf8')).pages;
 // Impact mode compares the change with its merge base, like a pull request diff.
 const range = base ? git('merge-base', base, ref) : null;
 
+const inApp = layout === 'in-app';
+const pagePath = (slug) => `${sitePrefix}docs/pages/${slug}.mdx`;
+const isAncestor = (a, b) => {
+  try { git('merge-base', '--is-ancestor', a, b); return true; } catch { return false; }
+};
+
 const stale = [];
+const updated = [];
 const broken = [];
 const unverified = [];
 const covered = new Set();
@@ -62,31 +74,47 @@ for (const [slug, entry] of Object.entries(map)) {
     if (!entry.sources.length) continue;
     const changed = lines(git('diff', '--name-only', range, ref, '--', ...entry.sources));
     changed.forEach((f) => covered.add(f));
-    if (changed.length) stale.push({ slug, commit: commit ?? null, changed, images });
+    if (!changed.length) continue;
+    // In-app, the same change can update the page. Then the page is not stale: it is part of the change.
+    const pageChanged = inApp && lines(git('diff', '--name-only', range, ref, '--', pagePath(slug))).length > 0;
+    (pageChanged ? updated : stale).push({ slug, commit: commit ?? null, changed, images });
     continue;
   }
 
-  if (!commit) { unverified.push(slug); continue; }
-  try {
-    git('cat-file', '-e', `${commit}^{commit}`);
-  } catch {
-    broken.push(`${slug}: commit ${commit} is not in the product repo`);
-    continue;
+  if (commit) {
+    try {
+      git('cat-file', '-e', `${commit}^{commit}`);
+    } catch {
+      broken.push(`${slug}: commit ${commit} is not in the product repo`);
+      continue;
+    }
   }
+  // In-app, the last commit that changed the page counts as a check, unless `verified` is later.
+  let since = commit;
+  if (inApp) {
+    const last = git('log', '-1', '--format=%h', ref, '--', pagePath(slug));
+    if (last && (!commit || isAncestor(commit, last))) since = last;
+  }
+  if (!since) { unverified.push(slug); continue; }
   if (!entry.sources.length) continue;
-  const changed = lines(git('diff', '--name-only', commit, ref, '--', ...entry.sources));
-  if (changed.length) stale.push({ slug, commit, changed, images });
+  const changed = lines(git('diff', '--name-only', since, ref, '--', ...entry.sources));
+  if (changed.length) stale.push({ slug, commit: since, changed, images });
 }
 
 // In impact mode, also count changed files that no page maps. They can need a new page.
-const unmapped = range ? lines(git('diff', '--name-only', range, ref)).filter((f) => !covered.has(f)) : [];
+// In-app, the site folder's own files are docs, not product files, so they never count.
+const unmapped = range
+  ? lines(git('diff', '--name-only', range, ref)).filter((f) => !covered.has(f) && !(inApp && f.startsWith(sitePrefix || 'docs/')))
+  : [];
 
 const result = {
   mode: range ? 'impact' : 'drift',
+  layout,
   head,
   base: range ? git('rev-parse', '--short', range) : null,
   written,
   stale,
+  updated,
   unverified,
   broken,
   unmapped,
@@ -133,19 +161,26 @@ function files(n, other = '') {
 }
 
 function impactReport(r) {
-  if (!r.stale.length) {
-    return [
-      `No docs pages describe the files that this change touches (\`${r.base}\`..\`${r.head}\`).`,
-      r.unmapped.length ? `${files(r.unmapped.length)} not in the source map.` : '',
-    ].filter(Boolean).join('\n');
+  const span = `(\`${r.base}\`..\`${r.head}\`)`;
+  const out = [];
+  if (r.stale.length) {
+    const what = r.layout === 'in-app'
+      ? `This change touches product files that ${r.stale.length} docs ${r.stale.length === 1 ? 'page describes' : 'pages describe'}, but does not update ${r.stale.length === 1 ? 'that page' : 'those pages'} ${span}.`
+      : `This change touches product files that ${r.stale.length} docs ${r.stale.length === 1 ? 'page describes' : 'pages describe'} ${span}.`;
+    out.push(what, '', ...pageLines(r.stale, (p) => (p.commit ? `verified at \`${p.commit}\`` : 'not verified')));
+    if (r.stale.some((p) => p.images)) out.push('', 'Some of these pages have product images. They can need a recapture.');
+  } else if (!r.updated.length) {
+    out.push(`No docs pages describe the files that this change touches ${span}.`);
   }
-  const out = [
-    `This change touches product files that ${r.stale.length} docs ${r.stale.length === 1 ? 'page describes' : 'pages describe'} (\`${r.base}\`..\`${r.head}\`).`,
-    '',
-    ...pageLines(r.stale, (p) => (p.commit ? `verified at \`${p.commit}\`` : 'not verified')),
-  ];
-  if (r.stale.some((p) => p.images)) out.push('', 'Some of these pages have product images. They can need a recapture.');
-  if (r.unmapped.length) out.push('', `${files(r.unmapped.length, 'other ')} not in the source map.`);
-  out.push('', 'To draft the docs change, run `/docs-update <pr-number>`.');
+  if (r.updated.length) {
+    if (out.length) out.push('');
+    out.push(`This change updates ${r.updated.length === 1 ? 'the docs page' : `${r.updated.length} docs pages`} for the product files it touches:`, ...r.updated.map((p) => `- \`${p.slug}\``));
+  }
+  if (r.unmapped.length) out.push('', `${files(r.unmapped.length, r.stale.length || r.updated.length ? 'other ' : '')} not in the source map.`);
+  if (r.stale.length) {
+    out.push('', r.layout === 'in-app'
+      ? 'To update the docs in this pull request, run `/docs-update`. If no docs change is needed, add `Docs: not needed (<reason>)` to the pull request body.'
+      : 'To draft the docs change, run `/docs-update <pr-number>`.');
+  }
   return out.join('\n');
 }

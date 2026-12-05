@@ -3,7 +3,8 @@
 This repo is a Driftless docs site: Astro and MDX, built to static files. These instructions are for any coding agent.
 
 - Settings: `driftless.config.ts`. Structure: `docs/nav.ts`. Content: `docs/pages/<slug>.mdx`.
-- Framework code is in `src/`. Change it only for framework work, not for content.
+- Framework code is in `src/`, `scripts/` and `bin/`. Change it only for framework work, not for content. This repo is also the `driftless-docs` package, which sites install from its GitHub release tags.
+- A site can live in this repo, in a folder of an app repo (in-app), or in a repo of its own (separate). `npx github:MitchStares/driftless init <folder>` creates one, and the tools detect the layout from git.
 - Follow `STYLE-GUIDE.md` for every page. Write with the `ste80-humanizer` skill and run `npm run prose -- <file>`.
 - A new page needs a nav entry, a source-map entry and an `.mdx` file. A content file with no nav entry stops the build.
 - Run `npm run build` before you report that a change is complete.
@@ -24,5 +25,6 @@ When a skill names a command such as `/docs-update sweep`, read it as the task "
 ## Checks
 
 - `npm run check:sources`: every page has a source-map entry, and every source file exists.
-- `npm run check:drift`: pages whose product sources changed after their `verified` commit.
+- `npm run check:drift`: pages whose product sources changed after the last check of the page. Separate sites use the page's `verified` commit. In-app sites use the last commit that changed the page.
+- `npm run test:layouts`: both layouts end to end, in temporary git repos. Add `-- --pack` to build from the packed package too.
 - `npm run upstream:check`: upstream skill pins and the diagram palette.

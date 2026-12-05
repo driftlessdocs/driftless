@@ -24,5 +24,7 @@ jobs:
             echo "A built page loads a file from another host. Serve it from the site, or update PRIVACY.md."
             exit 1
           fi
+      - name: Test both layouts (in-app and separate), and a build from the packed package
+        run: npm run test:layouts -- --pack
       - name: Check the upstream pins and diagram palette
         run: npm run upstream:check

@@ -1,4 +1,5 @@
-# Docs impact check (beta). Copy this file into your PRODUCT repo as .github/workflows/docs-impact.yml.
+# Docs impact check (beta), for docs in a SEPARATE repo. Copy this file into your PRODUCT repo as
+# .github/workflows/docs-impact.yml. (For docs in a folder of the product repo, use docs-check.yml.)
 #
 # On each pull request it lists the Driftless docs pages that describe the files the pull request
 # changes. It writes the list to the job summary and keeps one comment on the pull request up to date.
@@ -41,6 +42,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Install the docs tooling
+        working-directory: .docs
+        run: npm ci --no-audit --no-fund
       - name: Find affected docs pages
         id: check
         working-directory: .docs
@@ -49,8 +53,10 @@ jobs:
           PRODUCT_BASE: origin/${{ github.base_ref }}
           PRODUCT_REF: HEAD
         run: |
-          node scripts/check-drift.mjs --no-fetch > "$RUNNER_TEMP/impact.md"
-          node scripts/check-drift.mjs --no-fetch --json > "$RUNNER_TEMP/impact.json"
+          # A docs repo made from the template has the scripts; one made with driftless-docs init has the package.
+          drift() { if [ -f scripts/check-drift.mjs ]; then node scripts/check-drift.mjs "$@"; else npx driftless-docs check:drift "$@"; fi; }
+          drift --no-fetch > "$RUNNER_TEMP/impact.md"
+          drift --no-fetch --json > "$RUNNER_TEMP/impact.json"
           cat "$RUNNER_TEMP/impact.md" >> "$GITHUB_STEP_SUMMARY"
           echo "pages=$(node -e "console.log(require('$RUNNER_TEMP/impact.json').stale.length)")" >> "$GITHUB_OUTPUT"
       - name: Update the pull request comment

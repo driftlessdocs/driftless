@@ -1,10 +1,51 @@
 {
-  "name": "driftless",
+  "name": "driftless-docs",
   "version": "0.1.0",
   "description": "Docs that stay in step with your product. A static docs site with agent skills that update pages from pull requests, draw diagrams and capture screenshots.",
   "license": "MIT",
-  "private": true,
   "type": "module",
+  "homepage": "https://driftlessdocs.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/MitchStares/driftless.git"
+  },
+  "keywords": [
+    "docs",
+    "documentation",
+    "astro",
+    "mdx",
+    "drift",
+    "agents",
+    "claude-code",
+    "codex",
+    "draw.io"
+  ],
+  "bin": {
+    "driftless-docs": "bin/driftless-docs.mjs"
+  },
+  "exports": {
+    ".": "./bin/driftless-docs.mjs",
+    "./types": "./src/lib/types.ts",
+    "./package.json": "./package.json",
+    "./*": "./*"
+  },
+  "files": [
+    "bin",
+    "src",
+    "scripts",
+    "vendor",
+    "templates",
+    "plugin",
+    "astro.config.mjs",
+    "tsconfig.json",
+    "driftless.config.ts",
+    "docs",
+    "public/favicon.svg",
+    "STYLE-GUIDE.md",
+    "LICENSE",
+    "NOTICE.md",
+    "PRIVACY.md"
+  ],
   "engines": {
     "node": ">=24"
   },
@@ -24,7 +65,8 @@
     "upstream:sync": "node scripts/upstream-sync.mjs --update",
     "check:sources": "node scripts/check-source-map.mjs",
     "check:drift": "node scripts/check-drift.mjs",
-    "test:site": "DRIFTLESS_ROOT=test/fixture npm run build && node scripts/check-fixture.mjs"
+    "test:site": "DRIFTLESS_ROOT=test/fixture npm run build && node scripts/check-fixture.mjs",
+    "test:layouts": "node scripts/test-layouts.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",

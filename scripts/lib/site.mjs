@@ -1,9 +1,30 @@
 // Finds the site that a script works on. A site is a folder with driftless.config.ts, docs/ and public/.
-// The default is the repo root. Set DRIFTLESS_ROOT to work on another site, such as a second site folder.
-import { join, resolve } from 'node:path';
+// The driftless-docs command sets DRIFTLESS_ROOT to the site folder. Without it, the site is the current folder.
+import { execFileSync } from 'node:child_process';
+import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const root = resolve(process.env.DRIFTLESS_ROOT ?? '.');
 export const at = (...parts) => join(root, ...parts);
 export const config = (await import(pathToFileURL(at('driftless.config.ts')).href)).default;
 export const loadTabs = async () => (await import(pathToFileURL(at('docs/nav.ts')).href)).tabs;
+
+// The product checkout: PRODUCT_REPO, or product.path from the config, relative to the site folder.
+export const productRepo = resolve(root, process.env.PRODUCT_REPO ?? config.product.path);
+
+const toplevel = (dir) => {
+  try {
+    return execFileSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch {
+    return null;
+  }
+};
+
+// The layout. "in-app": the site folder is inside the product repo, so docs and code share one history.
+// "separate": the docs have their own repo. The tools detect it, so there is nothing to configure.
+const siteTop = toplevel(root);
+const productTop = toplevel(productRepo);
+export const layout = siteTop && productTop && siteTop === productTop ? 'in-app' : 'separate';
+
+// In-app only: the site folder's path inside the repo, such as "docs-site/". Empty at the repo root.
+export const sitePrefix = layout === 'in-app' && relative(productTop, root) ? `${relative(productTop, root)}/` : '';

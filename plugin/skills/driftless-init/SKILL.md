@@ -1,18 +1,31 @@
 ---
 name: driftless-init
-description: Set up a Driftless docs site for an existing application. Reads the app's codebase, proposes the page structure, fills in driftless.config.ts, docs/nav.ts and docs/source-map.json, and drafts the first pages. Use when someone has cloned Driftless and wants docs for their app, or asks to "document this app", "set up docs for this repo" or "/driftless-init".
+description: Set up a Driftless docs site for an existing application, either in a folder of the app repo or in a separate docs repo. Reads the app's codebase, proposes the page structure, fills in driftless.config.ts, docs/nav.ts and docs/source-map.json, and drafts the first pages. Use when someone wants docs for their app, or asks to "document this app", "set up docs for this repo", "set up Driftless" or "/driftless-init".
 ---
 
 # Set up Driftless for an app
 
 The goal: a docs site whose structure matches what the app really does, with every page linked to the product files it describes.
 
-## Before you start
+## Before you start: choose the layout
 
-You need two folders:
+A Driftless site is a folder with `driftless.config.ts`. It can live in one of two places. Ask the user once, and recommend in-app unless one of the reasons for a separate repo applies.
 
-- **Docs repo:** a clone of Driftless (it has `driftless.config.ts`). If there is none, ask where to create one, then clone `https://github.com/MitchStares/driftless` there and remove its `.git` folder to start fresh history.
-- **Product repo:** the app to document. Read it only. Do not change anything in it unless the user asks.
+| Layout | Where the site folder goes | Choose it when |
+|---|---|---|
+| **In-app** (recommended) | A folder in the app repo: `apps/docs` if the repo has an `apps/` folder, otherwise `docs-site` | The user owns the app and builds it with a coding agent. Docs change in the same pull request as the code. |
+| **Separate** | Its own repo, usually beside the app: `../<app>-docs` | The app is someone else's open-source project, another team owns the docs, or one site covers several products. |
+
+Create the site folder with the `driftless-docs` package, which installs from the Driftless GitHub repo. It detects the layout from git, so the command is the same for both:
+
+```bash
+npx github:MitchStares/driftless init docs-site      # in-app: run in the app repo
+npx github:MitchStares/driftless init ../my-app-docs # separate: then run git init in the new folder
+```
+
+In-app, `init` sets `product.path` to the repo root and writes `.driftless.json` at the repo root, so other agents find the docs. Then run `npm install` in the site folder.
+
+- **Product code:** read it only. In-app, write only inside the site folder, `.driftless.json` and `.github/workflows/docs-check.yml`. Change nothing else in the app unless the user asks.
 
 ## 1. Learn the product
 
@@ -42,12 +55,12 @@ Keep the first version small: about 8 to 20 pages. Pages can be added later.
 
 After the user agrees:
 
-1. `driftless.config.ts`: set `site`, `product` (repo, local path, ref), `docsRepo`, and `capture.views` and `capture.clips` for the screens you chose.
+1. `driftless.config.ts`: set `site`, `product` (repo, local path, ref), `docsRepo`, and `capture.views` and `capture.clips` for the screens you chose. In-app, `product.path` is already set, and `docsRepo` is the app repo.
 2. `docs/nav.ts`: replace the example tabs.
 3. `docs/source-map.json`: one entry per page, with `type`, `sources` and `visuals`.
 4. Delete example pages in `docs/pages` that are no longer in the nav.
 5. Edit the product words table in `STYLE-GUIDE.md` with the product's own terms.
-6. Replace `README.md`. The template README describes Driftless, not these docs. Write a short README: what the docs cover, how to run them (`npm install`, `npm run dev`), where they deploy, and that they are built with Driftless.
+6. Separate layout: write a short `README.md` for the docs repo. Say what the docs cover, how to run them (`npm install`, `npm run dev`), where they deploy, and that Driftless builds them. In-app: do not change the app's README. Add one line that links the docs folder, only if the user agrees.
 7. Run `npm run check:sources`. Fix every problem it lists.
 
 ## 4. Draft the first pages
@@ -64,5 +77,8 @@ Write the introduction and the quickstart first. Then write the other pages in n
 Tell the user:
 
 - What you wrote, and which pages are still "Not written yet".
-- How to install the drift check (`.github/workflows/drift.yml`, plus `PRODUCT_REPO_TOKEN` for a private product repo).
-- That `/docs-update` keeps the docs current from each product pull request.
+- How to install the checks:
+  - In-app: copy `node_modules/driftless-docs/templates/github/docs-check.yml` to the app's `.github/workflows/`, and set `SITE_DIR`. It checks each pull request, attaches the built site, and runs the weekly drift check.
+  - Separate: copy `docs-impact.yml` from the same folder to the app repo, and `drift.yml` to the docs repo. A private product repo needs `PRODUCT_REPO_TOKEN`, and a private docs repo needs `DOCS_REPO_TOKEN`.
+- How to deploy: the site is static files in `dist/`. On any host, set the build command to `npm run build`, the output folder to `dist`, and the root directory to the site folder.
+- That `/docs-update` keeps the docs current. In-app, the agent runs it before it opens each feature pull request, so the docs change goes in the same pull request.

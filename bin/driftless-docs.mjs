@@ -1,0 +1,98 @@
+#!/usr/bin/env node
+// The driftless-docs command. Run it in a site folder: the folder with driftless.config.ts.
+// It builds that folder with the framework in this package, so the site folder holds only content.
+//
+//   driftless-docs init [folder]   create a site folder (in-app or a separate repo, detected from git)
+//                                  Without an install: npx github:MitchStares/driftless init docs-site
+//   The package installs from GitHub release tags (github:MitchStares/driftless#semver:^0.1.0).
+//   driftless-docs dev | build | preview | check
+//   driftless-docs check:sources | check:drift [flags] | diagrams | screenshots | clips | prose <files>
+import { execFileSync, spawnSync } from 'node:child_process';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { basename, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { packageDir } from '../scripts/lib/package-dir.mjs';
+
+const pkg = fileURLToPath(new URL('..', import.meta.url));
+const { version } = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8'));
+const [cmd, ...args] = process.argv.slice(2);
+
+const run = (file, a = [], cwd = process.cwd()) => spawnSync(process.execPath, [file, ...a], { stdio: 'inherit', cwd }).status ?? 1;
+const script = (name, a = []) => run(join(pkg, 'scripts', name), a);
+const astro = (a) => run(join(packageDir('astro'), 'bin/astro.mjs'), a, pkg);
+
+const commands = {
+  init: () => init(args[0] ?? '.'),
+  dev: () => script('copy-fonts.mjs') || astro(['dev', ...args]),
+  build: () => script('copy-fonts.mjs') || astro(['build', ...args]),
+  preview: () => astro(['preview', ...args]),
+  check: () => astro(['check', ...args]),
+  fonts: () => script('copy-fonts.mjs'),
+  diagrams: () => script('build-diagrams.mjs', args),
+  screenshots: () => script('capture.mjs', args),
+  clips: () => script('capture.mjs', ['--clips', ...args]),
+  'check:sources': () => script('check-source-map.mjs', args),
+  'check:drift': () => script('check-drift.mjs', args),
+  prose: () => spawnSync('python3', ['-I', join(pkg, 'vendor/ste80-humanizer/ste_check.py'), ...args], { stdio: 'inherit' }).status ?? 1,
+};
+
+if (!commands[cmd]) {
+  console.log(`driftless-docs ${version}\n\nCommands: ${Object.keys(commands).join(', ')}\nRefer to https://driftlessdocs.com/setup`);
+  process.exit(cmd && cmd !== 'help' && cmd !== '--help' ? 1 : 0);
+}
+// Every command except init works on a site folder. Scripts find it through DRIFTLESS_ROOT.
+if (cmd !== 'init') {
+  process.env.DRIFTLESS_ROOT = resolve(process.env.DRIFTLESS_ROOT ?? '.');
+  if (!existsSync(join(process.env.DRIFTLESS_ROOT, 'driftless.config.ts'))) {
+    console.error(`No driftless.config.ts in ${process.env.DRIFTLESS_ROOT}. Run this in a site folder, or create one with: npx github:MitchStares/driftless init docs-site`);
+    process.exit(1);
+  }
+}
+process.exit(commands[cmd]());
+
+// Creates a site folder from the starter pages in this package.
+// In a git repo that is not the new folder itself, the site is in-app: product.path points at the repo root,
+// and .driftless.json at the repo root points back at the site folder. Otherwise it is a separate docs repo.
+function init(target) {
+  const dir = resolve(target);
+  if (existsSync(join(dir, 'driftless.config.ts'))) {
+    console.error(`${dir} already has a Driftless site.`);
+    return 1;
+  }
+  if (existsSync(dir) && readdirSync(dir).some((f) => !f.startsWith('.'))) {
+    console.error(`${dir} is not empty. Choose a new folder, such as docs-site.`);
+    return 1;
+  }
+  mkdirSync(dir, { recursive: true });
+  let top = null;
+  try {
+    top = execFileSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  } catch { /* not in a git repo */ }
+  const inApp = Boolean(top) && resolve(top) !== dir;
+
+  cpSync(join(pkg, 'templates/site/AGENTS.md'), join(dir, 'AGENTS.md'));
+  for (const item of ['docs', 'public', 'STYLE-GUIDE.md']) {
+    cpSync(join(pkg, item), join(dir, item), { recursive: true, filter: (src) => !src.includes(`${join(pkg, 'public', 'fonts')}`) });
+  }
+  let conf = readFileSync(join(pkg, 'driftless.config.ts'), 'utf8').replace("from './src/lib/types'", "from 'driftless-docs/types'");
+  if (inApp) {
+    conf = conf.replace(/(product:\s*\{[\s\S]*?path:\s*)'[^']*'/, `$1'${relative(dir, top) || '.'}'`);
+    writeFileSync(join(top, '.driftless.json'), `${JSON.stringify({ docsPath: relative(top, dir) }, null, 2)}\n`);
+  }
+  writeFileSync(join(dir, 'driftless.config.ts'), conf);
+  const name = basename(dir).toLowerCase().replace(/[^a-z0-9-]/g, '-');
+  const scripts = Object.fromEntries(['dev', 'build', 'preview', 'diagrams', 'screenshots', 'clips', 'prose', 'check:sources', 'check:drift'].map((c) => [c, `driftless-docs ${c}`]));
+  writeFileSync(join(dir, 'package.json'), `${JSON.stringify({ name, private: true, type: 'module', scripts, dependencies: { 'driftless-docs': `github:MitchStares/driftless#semver:^${version}` } }, null, 2)}\n`);
+  writeFileSync(join(dir, 'tsconfig.json'), `${JSON.stringify({
+    extends: 'astro/tsconfigs/strict',
+    include: ['**/*'],
+    exclude: ['dist'],
+    compilerOptions: { paths: { '@site/*': ['./*'], '@driftless/*': ['./node_modules/driftless-docs/src/*'] } },
+  }, null, 2)}\n`);
+  writeFileSync(join(dir, '.gitignore'), ['node_modules', 'dist', '.astro', 'public/fonts', ''].join('\n'));
+
+  console.log(`Created a Driftless site in ${relative(process.cwd(), dir) || '.'} (${inApp ? `in-app, inside ${top}` : 'separate docs repo'}).`);
+  console.log(`Next: cd ${relative(process.cwd(), dir) || '.'} && npm install && npm run dev`);
+  if (!inApp) console.log('Then set product.repo, product.path and product.ref in driftless.config.ts.');
+  return 0;
+}

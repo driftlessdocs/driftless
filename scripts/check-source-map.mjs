@@ -3,12 +3,10 @@
 // Usage: npm run check:sources   (PRODUCT_REPO and PRODUCT_REF override the config)
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { at, config, loadTabs } from './lib/site.mjs';
+import { at, config, loadTabs, productRepo as repo } from './lib/site.mjs';
 
 const tabs = await loadTabs();
 
-const repo = resolve(process.env.PRODUCT_REPO ?? config.product.path);
 const ref = process.env.PRODUCT_REF ?? config.product.ref;
 const files = new Set(execFileSync('git', ['-C', repo, 'ls-tree', '-r', '--name-only', ref], { encoding: 'utf8', maxBuffer: 64 << 20 }).split('\n'));
 const exists = (f) => files.has(f) || [...files].some((x) => x.startsWith(`${f.replace(/\/$/, '')}/`));

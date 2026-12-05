@@ -12,9 +12,15 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, renameSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { chromium } from 'playwright';
-import sharp from 'sharp';
 import { at, config } from './lib/site.mjs';
+
+// Playwright and sharp are large, so the package does not install them. Add them to the site folder once.
+const load = (name) => import(name).catch(() => {
+  console.error(`Capture needs ${name}. Install it in the site folder: npm install --save-dev playwright sharp`);
+  process.exit(1);
+});
+const { chromium } = await load('playwright');
+const { default: sharp } = await load('sharp');
 
 const { capture } = config;
 const appUrl = (process.env.APP_URL ?? capture.appUrl).replace(/\/$/, '');

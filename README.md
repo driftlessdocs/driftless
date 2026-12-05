@@ -53,13 +53,23 @@ A weekly check finds anything that slipped through.
 
 ## Quickstart
 
-**1. Create your docs repo from this template.**
+**1. Create the docs site: in a folder of your app repo, or in a repo of its own.**
+
+In-app keeps docs and code in one pull request. Choose it unless another team owns the docs, or the product is someone else's project.
 
 ```bash
-gh repo create my-docs --template MitchStares/driftless --private --clone
-cd my-docs && npm install
-npm run dev      # http://127.0.0.1:4322
+# In-app: a docs-site folder in your app repo
+cd my-app && npx github:MitchStares/driftless init docs-site
+cd docs-site && npm install && npm run dev
 ```
+
+```bash
+# Separate: a docs repo of its own, from this template
+gh repo create my-docs --template MitchStares/driftless --private --clone
+cd my-docs && npm install && npm run dev
+```
+
+The site folder holds only your config, pages, diagrams and media. The framework comes from the `driftless-docs` package, installed from this repo's release tags, so `npm update driftless-docs` upgrades it.
 
 **2. Install the skills in your agent.**
 
@@ -91,7 +101,7 @@ codex plugin add drawio-design@mitchstares-skills
 No install. `AGENTS.md` tells the agent which skill file in `plugin/skills` to read for each task.
 </details>
 
-**3. Run `driftless-init`** in the docs repo. It reads your product code, proposes the page structure and drafts the first pages.
+**3. Run `driftless-init`.** It asks which layout you want, reads your product code, proposes the page structure and drafts the first pages.
 
 > [!TIP]
 > Or let your agent do all of it. Tell it: *Set up Driftless for this repo, from driftlessdocs.com/agents.*
@@ -116,7 +126,7 @@ The [Open WebUI example](https://github.com/MitchStares/driftless-site/tree/main
 | Static site | Astro and MDX: tabs, sidebar, search, light and dark themes, versions, API reference pages and an optional landing page |
 | Source map | `docs/source-map.json` links each page to the product files it describes |
 | Drift checks | `npm run check:drift` per pull request (`PRODUCT_BASE`) or for the whole site, with `--json` and `--fail` |
-| PR workflow | `templates/github/docs-impact.yml` comments on each product pull request with the affected pages |
+| PR workflow | `templates/github/docs-check.yml` (in-app) or `docs-impact.yml` (separate) comments on each pull request with the affected pages. In-app, it can require the docs change in the same pull request. |
 | Diagrams | Editable draw.io files, exported to SVG that follows the site theme |
 | Screenshots and clips | Defined in config, captured with Playwright, in light and dark |
 | Output for AI tools | `llms.txt`, `llms-full.txt` and a Markdown copy of every page |
@@ -140,7 +150,7 @@ Refer to [Set up your site](https://driftlessdocs.com/setup) for every setting.
 
 | Command | Use |
 |---|---|
-| `npm run dev` | Run the site locally |
+| `npm run dev` | Run the site locally. In a site folder, each script runs `driftless-docs <command>`. |
 | `npm run build` | Build the static site into `dist/` |
 | `npm run diagrams` | Export `docs/diagrams/*.drawio` to theme-aware SVG. Needs the draw.io desktop app. |
 | `npm run screenshots` | Capture product images from a running copy of the product |
@@ -160,12 +170,13 @@ Refer to [Set up your site](https://driftlessdocs.com/setup) for every setting.
 | `docs/source-map.json` | The product files behind each page |
 | `plugin/` | The agent skills, with Claude Code and Codex plugin manifests |
 | `AGENTS.md` | Instructions for any coding agent |
-| `templates/github/` | Workflows to copy into the product repo |
+| `templates/github/` | Workflows to copy: `docs-check.yml` for in-app sites, `docs-impact.yml` and `drift.yml` for separate ones |
+| `bin/driftless-docs.mjs` | The `driftless-docs` command: `init`, and the commands above for a site folder |
 | `src/` | Framework code |
 
 ## Deploy
 
-Any static host works: Cloudflare Pages, Netlify, Vercel, Azure Static Web Apps, or GitHub Pages with a custom domain. Run `npm run build` and publish `dist/`. For internal docs, the `Dockerfile` serves the site from a small nginx container behind your own sign-in.
+Any static host works: Cloudflare, Netlify, Vercel, Azure Static Web Apps, or GitHub Pages with a custom domain. Run `npm run build` and publish `dist/`. For an in-app site, set the host's root directory to the site folder, such as `docs-site`. For internal docs, the `Dockerfile` serves the site from a small nginx container behind your own sign-in.
 
 ## Limits
 

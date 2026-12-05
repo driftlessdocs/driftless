@@ -2,11 +2,12 @@
 // but only when driftless.config.ts sets theme.fonts to "geist". With any other setting it removes
 // copies left from an earlier build, so a site never ships font files it does not use.
 import { copyFile, mkdir, rm, rmdir } from 'node:fs/promises';
-import { fileURLToPath } from 'node:url';
+import { packageDir } from './lib/package-dir.mjs';
 import { at, config } from './lib/site.mjs';
 
-const root = fileURLToPath(new URL('../', import.meta.url));
-const src = `${root}node_modules/geist/dist/fonts/`;
+// The geist package, wherever npm installed it: beside this package or in a parent node_modules.
+const geist = packageDir('geist');
+const src = `${geist}/dist/fonts/`;
 const out = at('public/fonts');
 const files = ['Geist-Variable.woff2', 'GeistMono-Variable.woff2', 'OFL.txt'];
 
@@ -15,7 +16,7 @@ if (config.theme?.fonts === 'geist') {
   await Promise.all([
     copyFile(`${src}geist-sans/Geist-Variable.woff2`, `${out}/Geist-Variable.woff2`),
     copyFile(`${src}geist-mono/GeistMono-Variable.woff2`, `${out}/GeistMono-Variable.woff2`),
-    copyFile(`${root}node_modules/geist/LICENSE.txt`, `${out}/OFL.txt`),
+    copyFile(`${geist}/LICENSE.txt`, `${out}/OFL.txt`),
   ]);
 } else {
   await Promise.all(files.map((f) => rm(`${out}/${f}`, { force: true })));

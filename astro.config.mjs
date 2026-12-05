@@ -2,7 +2,8 @@
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import { join, resolve } from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { packageDir } from './scripts/lib/package-dir.mjs';
 
 // Driftless sends no telemetry. Astro's CLI does by default, so turn it off for every command.
 // Also turn off the dev server's check for new Astro versions on npm. Refer to PRIVACY.md.
@@ -10,9 +11,14 @@ import { pathToFileURL } from 'node:url';
 process.env.ASTRO_TELEMETRY_DISABLED = '1';
 process.env.ASTRO_DISABLE_UPDATE_CHECK = 'true';
 
-// The site to build: the repo root, or another folder with DRIFTLESS_ROOT (a second site folder).
-const root = resolve(process.env.DRIFTLESS_ROOT ?? '.');
+// The framework: the folder that holds this file. In an installed site it is node_modules/driftless-docs.
+const framework = fileURLToPath(new URL('.', import.meta.url));
+// The site to build: DRIFTLESS_ROOT, set by the driftless-docs command to the site folder.
+// Without it, the site is the framework folder itself (this repo's own starter pages).
+const root = resolve(process.env.DRIFTLESS_ROOT ?? framework);
 process.env.DRIFTLESS_ROOT = root;
+// Icon.astro reads icons from here. npm may install lucide-static beside this package or inside it.
+process.env.DRIFTLESS_ICONS = join(packageDir('lucide-static'), 'icons');
 const { default: config } = await import(pathToFileURL(join(root, 'driftless.config.ts')).href);
 
 export default defineConfig({
@@ -21,7 +27,7 @@ export default defineConfig({
   site: process.env.SITE_URL || undefined,
   publicDir: join(root, 'public'),
   // Each site keeps its own content cache, so two sites can run at the same time.
-  cacheDir: root === resolve('.') ? './node_modules/.astro' : join(root, '.astro'),
+  cacheDir: root === resolve(framework) ? join(framework, 'node_modules/.astro') : join(root, '.astro'),
   outDir: join(root, 'dist'),
   trailingSlash: 'ignore',
   build: { format: 'directory' },
@@ -36,13 +42,13 @@ export default defineConfig({
       name: 'driftless-landing',
       hooks: {
         'astro:config:setup': ({ injectRoute }) => {
-          if (config.site.landing) injectRoute({ pattern: '/', entrypoint: './src/landing/LandingRoute.astro' });
+          if (config.site.landing) injectRoute({ pattern: '/', entrypoint: join(framework, 'src/landing/LandingRoute.astro') });
         },
       },
     },
   ],
   // @site is the site folder. @driftless is the framework, for landing pages in any site folder.
-  vite: { resolve: { alias: { '@site': root, '@driftless': resolve('src') } } },
+  vite: { resolve: { alias: { '@site': root, '@driftless': join(framework, 'src') } } },
   markdown: {
     // Code colours come from tokens in src/styles/tokens.css, so they follow the theme.
     shikiConfig: { theme: 'css-variables', wrap: false },

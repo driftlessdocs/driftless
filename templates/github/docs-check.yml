@@ -1,0 +1,123 @@
+# Docs check for an in-app Driftless site: the docs live in a folder of this repo.
+# Copy this file into the app repo as .github/workflows/docs-check.yml, and set SITE_DIR below.
+# (For docs in a separate repo, use docs-impact.yml in the app repo instead.)
+#
+# On each pull request it:
+# - lists the docs pages whose product sources the pull request changes without updating the page,
+#   and keeps one comment on the pull request up to date;
+# - builds the docs site when the pull request touches docs, and attaches the built site to the run
+#   as an artifact. Reviewers download it and open index.html, or serve it with any static server;
+# - fails when REQUIRE_DOCS is 'true' and a page needs an update, unless the pull request body has a
+#   line "Docs: not needed (<reason>)". Make the check required in branch protection to enforce it.
+# Every Monday it also checks every page for drift and keeps one "Docs drift" issue up to date.
+#
+# It needs no secrets, because the docs and the code are in this repo. It uses the pull_request
+# trigger, so a pull request from a fork gets a read-only token and no secrets, like any other CI job.
+name: Docs check
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+env:
+  SITE_DIR: docs-site   # the site folder, the one with driftless.config.ts
+  REQUIRE_DOCS: 'false' # 'true' to fail when a page needs an update
+
+jobs:
+  pull-request:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    defaults:
+      run:
+        working-directory: ${{ env.SITE_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ env.SITE_DIR }}/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Find docs pages that this change affects
+        id: check
+        env:
+          PRODUCT_BASE: origin/${{ github.base_ref }}
+          PRODUCT_REF: HEAD
+        run: |
+          npx driftless-docs check:drift --no-fetch > "$RUNNER_TEMP/impact.md"
+          npx driftless-docs check:drift --no-fetch --json > "$RUNNER_TEMP/impact.json"
+          cat "$RUNNER_TEMP/impact.md" >> "$GITHUB_STEP_SUMMARY"
+          node -e "const r = require('$RUNNER_TEMP/impact.json'); console.log('stale=' + r.stale.length); console.log('updated=' + r.updated.length)" >> "$GITHUB_OUTPUT"
+          if git diff --quiet "origin/$GITHUB_BASE_REF...HEAD" -- .; then echo "site=0" >> "$GITHUB_OUTPUT"; else echo "site=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Update the pull request comment
+        # Fork pull requests get a read-only token, so this step can fail there. The summary still has the result.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          marker='<!-- driftless-docs-check -->'
+          { echo "$marker"; echo '### Docs check'; echo; cat "$RUNNER_TEMP/impact.md"; } > "$RUNNER_TEMP/body.md"
+          id=$(gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate \
+            --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RUNNER_TEMP/body.md" > /dev/null
+          elif [ "${{ steps.check.outputs.stale }}" != "0" ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$RUNNER_TEMP/body.md" > /dev/null
+          fi
+      - name: Build the docs site
+        if: steps.check.outputs.site == '1' || steps.check.outputs.updated != '0'
+        run: npx driftless-docs build
+      - name: Attach the built site
+        if: steps.check.outputs.site == '1' || steps.check.outputs.updated != '0'
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-site-${{ github.event.pull_request.head.sha }}
+          path: ${{ env.SITE_DIR }}/dist
+          retention-days: 14
+      - name: Require docs for affected pages
+        if: env.REQUIRE_DOCS == 'true' && steps.check.outputs.stale != '0'
+        env:
+          # Read through an environment variable, never inline, so the body cannot inject shell code.
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          if printf '%s' "$PR_BODY" | grep -qiE '^Docs: not needed'; then
+            echo "The pull request body says no docs change is needed."
+          else
+            echo "This pull request changes product files that ${{ steps.check.outputs.stale }} docs pages describe, and does not update them."
+            echo "Run /docs-update, or add a line 'Docs: not needed (<reason>)' to the pull request body."
+            exit 1
+          fi
+
+  drift:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    defaults:
+      run:
+        working-directory: ${{ env.SITE_DIR }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: ${{ env.SITE_DIR }}/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - name: Check every page for drift
+        env:
+          DOCS_REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: npx driftless-docs check:drift --no-fetch --issue
