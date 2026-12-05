@@ -1,9 +1,11 @@
 ---
 // Page shell for a landing page: the same head, theme, fonts and colour mode as the docs pages,
 // without the docs header and sidebar. Use it in <site>/landing/Landing.astro.
+// It loads only the theme tokens, base styles and media styles, so docs class names such as
+// .tabs, .card or .lead do not reach the landing page.
 import '../styles/tokens.css';
-import '../styles/layout.css';
-import '../styles/prose.css';
+import '../styles/base.css';
+import '../styles/media.css';
 import { site } from '../lib/nav';
 import { css as themeCss, fontFiles } from '../lib/theme';
 

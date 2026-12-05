@@ -72,23 +72,11 @@
 
 .card-icon { color: var(--primary); }
 
-/* Figures: diagrams and product images */
-.figure { margin: 24px 0; }
-.figure figcaption { margin-top: 8px; color: var(--text-3); font-size: 13px; line-height: 20px; text-align: center; }
-.diagram-canvas { overflow-x: auto; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); }
-.diagram-canvas svg { display: block; width: 100%; max-width: 640px; margin: 0 auto; height: auto; }
-@media (max-width: 640px) { .diagram-canvas svg { min-width: 520px; } }
-.diagram-canvas text { font-family: var(--font); }
-.diagram-canvas .d-mono text, .diagram-canvas text.d-mono { font-family: var(--mono); }
+/* Figures in pages. The figure, diagram and image rules are in media.css. */
 .tabs-plain .figure { margin: 0; }
 .prose .shot-lead { margin: 0 0 12px; }
 .tab-prose { padding: 14px 16px; background: var(--bg); }
 .tab-prose > :last-child, .tab-prose .code:last-child { margin-bottom: 0; }
-.shot-frame { overflow: hidden; background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius); }
-.shot-frame img, .shot-frame video { display: block; width: 100%; height: auto; }
-.shot-dark { display: none !important; }
-[data-theme='dark'] .shot-dark { display: block !important; }
-[data-theme='dark'] .shot-light { display: none !important; }
 
 /* Steps */
 .steps { margin: 20px 0; padding: 0; list-style: none; counter-reset: step; }

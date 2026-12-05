@@ -19,8 +19,21 @@ if (page && !page.includes('class="logo" href="/"')) problems.push('the logo doe
 
 if (existsSync(`${dist}/fonts`)) problems.push('fonts were copied, but theme.fonts is "system"');
 
+// The landing page must not load the docs styles, so docs class names cannot clash with its own.
+// Docs pages must still load them.
+const css = (html) => [
+  ...[...html.matchAll(/<link[^>]+href="(\/_astro\/[^"]+\.css)"/g)].map((m) => read(m[1].slice(1))),
+  ...[...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1]),
+].join('\n');
+const docsOnly = ['.doc-col', '.card-group', '.tab-list'];
+const landingCss = css(landing);
+for (const sel of docsOnly) if (landingCss.includes(sel)) problems.push(`the landing page loads the docs style ${sel}`);
+if (landing && !landingCss.includes('.skip-link')) problems.push('the landing page is missing the base styles');
+if (landing && !landingCss.includes('.diagram-canvas')) problems.push('the landing page is missing the media styles');
+if (page && !css(page).includes('.doc-col')) problems.push('docs pages no longer load the docs styles');
+
 if (problems.length) {
   console.error(`Test site: ${problems.length} problem(s)\n${problems.map((p) => `- ${p}`).join('\n')}`);
   process.exit(1);
 }
-console.log('Test site: landing page, docs page and theme settings are correct.');
+console.log('Test site: landing page, docs page, theme settings and style isolation are correct.');
