@@ -128,11 +128,15 @@ function driftReport(r) {
   return out.join('\n');
 }
 
+function files(n, other = '') {
+  return n === 1 ? `1 ${other}changed file is` : `${n} ${other}changed files are`;
+}
+
 function impactReport(r) {
   if (!r.stale.length) {
     return [
       `No docs pages describe the files that this change touches (\`${r.base}\`..\`${r.head}\`).`,
-      r.unmapped.length ? `${r.unmapped.length} changed files are not in the source map.` : '',
+      r.unmapped.length ? `${files(r.unmapped.length)} not in the source map.` : '',
     ].filter(Boolean).join('\n');
   }
   const out = [
@@ -141,7 +145,7 @@ function impactReport(r) {
     ...pageLines(r.stale, (p) => (p.commit ? `verified at \`${p.commit}\`` : 'not verified')),
   ];
   if (r.stale.some((p) => p.images)) out.push('', 'Some of these pages have product images. They can need a recapture.');
-  if (r.unmapped.length) out.push('', `${r.unmapped.length} other changed files are not in the source map.`);
-  out.push('', 'To draft the docs change, run `/docs-update <pr-number>`. This check is advisory.');
+  if (r.unmapped.length) out.push('', `${files(r.unmapped.length, 'other ')} not in the source map.`);
+  out.push('', 'To draft the docs change, run `/docs-update <pr-number>`.');
   return out.join('\n');
 }
