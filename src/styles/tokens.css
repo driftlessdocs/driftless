@@ -1,10 +1,8 @@
-/* Driftless theme tokens. Change the values here to brand your docs.
+/* Driftless theme tokens. To brand your docs, set theme in driftless.config.ts first:
+   fonts, accent and diagram accent. Change values here only for finer control.
    --primary carries selection and primary actions. Status colours always sit with a word.
    --d-* colours are for diagrams. The diagram export maps each palette colour in
    driftless.config.ts to one of these, so one .drawio file serves light and dark. */
-
-@font-face { font-family: 'Geist'; src: url('/fonts/Geist-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
-@font-face { font-family: 'Geist Mono'; src: url('/fonts/GeistMono-Variable.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
 
 :root {
   color-scheme: light;
@@ -54,8 +52,9 @@
   --astro-code-token-punctuation: #52525b;
   --astro-code-token-link: #3249b8;
 
-  --font: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* System fonts by default, so readers download nothing. theme.fonts in driftless.config.ts overrides these. */
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --radius: 8px;
   --radius-sm: 6px;
   --header-h: 96px;

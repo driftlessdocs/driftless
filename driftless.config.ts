@@ -3,6 +3,13 @@
 import type { DriftlessConfig } from './src/lib/types';
 
 const config: DriftlessConfig = {
+  // Fonts and colours. Leave this out for system fonts and the default accent: readers download nothing.
+  // theme: {
+  //   fonts: 'system', // or 'geist' to serve Geist from your site, or { sans, mono, files } for your own
+  //   accent: { light: '#b45309', dark: '#f5a524' },
+  //   diagramAccent: { light: '#b45309', dark: '#f5a524' },
+  // },
+
   site: {
     // Change these to your product. They show in the header, footer and browser title.
     name: 'Driftless',

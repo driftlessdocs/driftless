@@ -4,6 +4,9 @@ import type { DriftlessConfig } from '../../src/lib/types';
 import { demoAdmin } from './demo/account.mjs';
 
 const config: DriftlessConfig = {
+  // An example of another product's docs, so it uses neutral system fonts, not a brand font.
+  theme: { fonts: 'system' },
+
   site: {
     name: 'Open WebUI',
     docsTitle: 'Open WebUI Docs (unofficial example)',

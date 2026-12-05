@@ -13,7 +13,7 @@ Driftless keeps your settings in one file and your content in one folder. Framew
 | `docs/diagrams/` | `.drawio` sources and their exported `.svg` files |
 | `docs/source-map.json` | The product files behind each page |
 | `public/brand/`, `public/product/`, `public/logos/` | Your logo, product images and clips, and integration logos |
-| `src/styles/tokens.css` | Theme colours for light and dark |
+| `src/styles/tokens.css` | Default theme colours for light and dark |
 | `STYLE-GUIDE.md` | How to write pages |
 
 ## Start a new site
@@ -36,12 +36,36 @@ Driftless keeps your settings in one file and your content in one folder. Framew
     Put a light and a dark logo in `public/brand`. Set `site.logo` to their paths. Without a logo, the header shows the site name.
   </Step>
   <Step title="Set the theme">
-    Change the colours in `src/styles/tokens.css`. `--primary` sets buttons and selection. Each light value has a dark value under `[data-theme='dark']`.
+    Set `theme` in `driftless.config.ts`. Leave it out to keep system fonts and the default accent. Refer to [Fonts and colours](#fonts-and-colours).
   </Step>
   <Step title="Connect the product repo">
     Set `product.repo`, `product.path` and `product.ref`. The drift checks and the agent skills read these.
   </Step>
 </Steps>
+
+## Fonts and colours
+
+The default theme uses each reader's system fonts, so a reader's browser downloads no font files. Set `theme` in `driftless.config.ts` to change this.
+
+```ts
+theme: {
+  fonts: 'geist',
+  accent: { light: '#b45309', dark: '#f5a524' },
+  diagramAccent: { light: '#b45309', dark: '#f5a524' },
+},
+```
+
+| Setting | What it does |
+|---|---|
+| `fonts: 'system'` | The default. Each reader sees their platform's own fonts. |
+| `fonts: 'geist'` | Serves Geist and Geist Mono from your site. Readers download about 140 KB, once. |
+| `fonts: { sans, mono, files }` | Your own font stacks. Put the font files in `public/` and list them in `files`. |
+| `accent` | The colour of buttons, links and selection, for light and dark. The site mixes the hover and selection shades from it. |
+| `diagramAccent` | The highlight colour in diagrams. Leave it out to keep the drawio-design accent. |
+
+Your own site serves every font file. No setting loads a font from another host.
+
+For finer control, change the default values in `src/styles/tokens.css`. Each light value has a dark value under `[data-theme='dark']`.
 
 ## Or let an agent do it
 

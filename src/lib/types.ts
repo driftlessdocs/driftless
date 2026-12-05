@@ -61,7 +61,39 @@ export interface CaptureClip {
   steps: (page: any) => Promise<void>;
 }
 
+/** A self-hosted font file in public/, for theme.fonts. */
+export interface FontFile {
+  family: string;
+  /** Path under public/, for example "/fonts/Inter-Variable.woff2". */
+  src: string;
+  /** CSS font-weight value or range. Defaults to "100 900". */
+  weight?: string;
+  style?: 'normal' | 'italic';
+}
+
+/** A colour for each theme, as hex or any CSS colour. */
+export interface ThemeColour {
+  light: string;
+  dark: string;
+}
+
 export interface DriftlessConfig {
+  /**
+   * Fonts and colours. Leave it out for the neutral default: system fonts and the default accent.
+   * Nothing here makes a reader's browser call another host. Font files are served from your site.
+   */
+  theme?: {
+    /**
+     * "system" (default): each reader's own platform fonts. Nothing to download.
+     * "geist": Geist and Geist Mono, copied from the geist package and served from your site (about 140 KB).
+     * An object: your own font stacks, with optional self-hosted files in public/.
+     */
+    fonts?: 'system' | 'geist' | { sans: string; mono?: string; files?: FontFile[] };
+    /** Primary and accent colour. Hover, selection and border shades are mixed from it. */
+    accent?: ThemeColour;
+    /** Accent colour in diagrams (--d-accent). Defaults to the drawio-design skin accent. */
+    diagramAccent?: ThemeColour;
+  };
   site: {
     /** Product name, used in the footer and the Ask panel. */
     name: string;

@@ -16,7 +16,7 @@ Use it for a side project, an internal enterprise app, or a customer-facing SaaS
 
 ## What you get
 
-- **A fast static site.** Astro and MDX. Tabs, sidebar, search, light and dark themes, API reference pages, versions, and copy-as-Markdown on every page.
+- **A fast static site.** Astro and MDX. Tabs, sidebar, search, light and dark themes, system fonts by default, API reference pages, versions, and copy-as-Markdown on every page.
 - **Output for AI tools.** `llms.txt`, `llms-full.txt`, a plain Markdown copy of every page, and an Ask panel that you can connect to a model.
 - **Repeatable images.** Screenshots and clips are defined in config and captured with Playwright, in light and dark, from seeded demo data.
 - **Agent skills.** `driftless-init`, `docs-update`, `docs-diagram` and `docs-capture`, plus `ste80-humanizer` for plain-English writing.
@@ -106,7 +106,7 @@ Driftless sends nothing to us or to anyone else. Astro's own telemetry and updat
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). The vendored `ste80-humanizer` checker and the Geist fonts have their own licences. See [NOTICE.md](NOTICE.md).
+MIT. See [LICENSE](LICENSE). The vendored `ste80-humanizer` checker and the optional Geist fonts have their own licences. See [NOTICE.md](NOTICE.md).
 
 ## Upstream plugins
 

@@ -6,7 +6,7 @@ This file lists every network call that Driftless can make, so you can check thi
 
 ## The published site
 
-The built site loads nothing from other hosts. Fonts, icons, scripts, styles and the search index are all files on your own host.
+The built site loads nothing from other hosts. Icons, scripts, styles and the search index are all files on your own host. The default theme uses each reader's system fonts. If you choose `theme.fonts: 'geist'` or your own fonts, your site serves those files too.
 
 | Call | When | Where it goes |
 |---|---|---|

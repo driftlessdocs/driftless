@@ -9,6 +9,7 @@ import SearchDialog from '../components/SearchDialog.astro';
 import Icon from '../components/Icon.astro';
 import SiteLogo from '../components/SiteLogo.astro';
 import { firstPage, href, pages, site, tabs, type FlatPage } from '../lib/nav';
+import { css as themeCss, fontFiles } from '../lib/theme';
 
 interface Props {
   page: FlatPage;
@@ -34,7 +35,8 @@ const eyebrow = page.section ?? page.group;
     <title>{`${title} | ${site.docsTitle}`}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="preload" href="/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    {fontFiles[0] && <link rel="preload" href={fontFiles[0].src} as="font" type={fontFiles[0].src.endsWith('.woff') ? 'font/woff' : 'font/woff2'} crossorigin />}
+    {themeCss && <style is:inline set:html={themeCss} />}
     <script is:inline>
       (function () {
         var d = document.documentElement, t = null;
