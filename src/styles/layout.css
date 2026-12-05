@@ -22,9 +22,6 @@
 .btn-primary:hover { background: var(--primary-hover); }
 .icon-btn { display: grid; place-items: center; width: 34px; height: 34px; color: var(--text-2); border-radius: var(--radius-sm); }
 .icon-btn:hover { background: var(--paper); color: var(--text); }
-.theme-moon { display: none; }
-[data-theme='dark'] .theme-moon { display: block; }
-[data-theme='dark'] .theme-sun { display: none; }
 
 .header-tabs { display: flex; gap: 24px; height: 40px; padding: 0 24px; overflow-x: auto; scrollbar-width: none; }
 .header-tabs::-webkit-scrollbar { display: none; }
@@ -203,7 +200,7 @@ h1 { margin: 0; font-size: 36px; font-weight: 600; line-height: 42px; letter-spa
   .btn-primary, .version { display: none; }
   .header-center { margin-left: auto; gap: 2px; }
   .header-center { grid-column: 2; }
-  .header-end [data-theme-toggle] { display: none; }
+  .header-end [data-driftless-theme-toggle] { display: none !important; }
   .nav-theme { display: flex; }
   .header-top { display: flex; }
   .pill { justify-content: center; width: 44px; height: 44px; padding: 0; background: none; border: 0; }

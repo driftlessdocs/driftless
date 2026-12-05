@@ -1,0 +1,50 @@
+---
+// Light and dark mode toggle: a sun and moon button. The docs header uses it, and landing pages can too.
+// It saves the choice in localStorage (driftless-theme), so every page on the site follows it.
+// With no saved choice, the page follows the system setting. It brings its own styles,
+// because landing pages do not load the docs stylesheet.
+// After a switch it dispatches "driftless-theme-change" on document, with the new mode in detail.
+import Icon from './Icon.astro';
+
+interface Props {
+  /** "round" (default) for landing pages, "square" to match the docs header buttons. */
+  shape?: 'round' | 'square';
+}
+const { shape = 'round' } = Astro.props;
+---
+<button class:list={['theme-toggle', `theme-toggle-${shape}`]} type="button" data-driftless-theme-toggle aria-label="Switch colour theme">
+  <Icon name="sun" size={17} class="tt-sun" /><Icon name="moon" size={17} class="tt-moon" />
+</button>
+
+<script>
+  const KEY = 'driftless-theme';
+  const root = document.documentElement;
+  const save = (mode: string) => { try { localStorage.setItem(KEY, mode); } catch { /* storage may be blocked */ } };
+  const saved = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+  const systemDark = matchMedia('(prefers-color-scheme: dark)');
+
+  document.querySelectorAll<HTMLButtonElement>('[data-driftless-theme-toggle]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      save(next);
+      root.dataset.theme = next;
+      document.dispatchEvent(new CustomEvent('driftless-theme-change', { detail: next }));
+    });
+  });
+  systemDark.addEventListener('change', () => {
+    if (!saved()) root.dataset.theme = systemDark.matches ? 'dark' : 'light';
+  });
+</script>
+
+<style>
+  .theme-toggle { display: grid; place-items: center; flex: none; padding: 0; border: 0; background: none; color: var(--text-2); cursor: pointer; }
+  .theme-toggle:hover { color: var(--text); }
+  .theme-toggle-round { width: 40px; height: 40px; border-radius: 999px; }
+  .theme-toggle-round:hover { background: var(--surface-3); }
+  .theme-toggle-square { width: 34px; height: 34px; border-radius: var(--radius-sm); }
+  .theme-toggle-square:hover { background: var(--paper); }
+  .theme-toggle :global(.tt-moon) { display: none; }
+  :global([data-theme='dark']) .theme-toggle :global(.tt-moon) { display: block; }
+  :global([data-theme='dark']) .theme-toggle :global(.tt-sun) { display: none; }
+  @media (max-width: 640px) { .theme-toggle-round, .theme-toggle-square { width: 44px; height: 44px; } }
+</style>

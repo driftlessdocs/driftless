@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import ThemeToggle from './ThemeToggle.astro';
 import SiteLogo from './SiteLogo.astro';
 import { firstPage, homeHref, href, site, tabs, versions, type FlatPage } from '../lib/nav';
 
@@ -38,9 +39,7 @@ const current = versions.find((v) => v.current) ?? versions[0];
 
     <div class="header-end">
       {site.cta && <a class="btn-primary" href={site.cta.href}>{site.cta.label}<Icon name="chevron-right" size={15} /></a>}
-      <button class="icon-btn" type="button" data-theme-toggle aria-label="Switch colour theme">
-        <Icon name="sun" size={17} class="theme-sun" /><Icon name="moon" size={17} class="theme-moon" />
-      </button>
+      <ThemeToggle shape="square" />
     </div>
   </div>
 

@@ -33,9 +33,8 @@ const showTheme = (mode: string) => {
 };
 showTheme(store.get('driftless-theme') ?? 'system');
 themeButtons.forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.themeMode!)));
-$('[data-theme-toggle]')?.addEventListener('click', () => {
-  setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-});
+// The header toggle (ThemeToggle) saves the theme itself. Keep the sidebar buttons in step with it.
+document.addEventListener('driftless-theme-change', (e) => showTheme((e as CustomEvent<string>).detail));
 systemDark.addEventListener('change', () => {
   if (!store.get('driftless-theme')) showTheme('system');
 });

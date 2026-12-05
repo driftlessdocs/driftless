@@ -16,6 +16,7 @@ if (landing && !landing.includes("html[data-theme='dark']{--bg:#161e28")) proble
 const page = read('start/index.html');
 if (page && !page.includes('--primary:#0f766e')) problems.push('theme.accent is not applied on docs pages');
 if (page && !page.includes('class="logo" href="/"')) problems.push('the logo does not link to the landing page');
+if (page && !page.includes('data-driftless-theme-toggle')) problems.push('the docs header has no theme toggle');
 
 if (existsSync(`${dist}/fonts`)) problems.push('fonts were copied, but theme.fonts is "system"');
 
