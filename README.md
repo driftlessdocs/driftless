@@ -94,7 +94,7 @@ The full guide is at [driftlessdocs.dev](https://driftlessdocs.dev). That site i
 
 ## Example
 
-`examples/open-webui` is a full example: unofficial docs for Open WebUI, with a demo stack that makes every screenshot repeatable. Run it with `npm run example:dev`. See its [README](examples/open-webui/README.md).
+[Open WebUI example](https://github.com/MitchStares/driftless-site/tree/main/examples/open-webui): unofficial docs for Open WebUI, with a demo stack that makes every screenshot repeatable. It lives in the driftless-site repo, so this template stays small.
 
 ## Deploy
 

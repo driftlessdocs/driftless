@@ -1,0 +1,21 @@
+// CI test site. It exercises a second site folder, the landing page and the theme settings.
+// Build and check it with: npm run test:site
+import type { DriftlessConfig } from '../../src/lib/types';
+
+const config: DriftlessConfig = {
+  theme: {
+    fonts: 'system',
+    accent: { light: '#0f766e', dark: '#5ec4b6' },
+    diagramAccent: { light: '#0f766e', dark: '#5ec4b6' },
+    background: { light: '#f6f7ee', dark: '#161e28' },
+  },
+  site: { name: 'Fixture', docsTitle: 'Fixture', home: 'start', landing: true },
+  versions: [{ id: 'latest', label: 'Latest', current: true }],
+  ask: { samples: [] },
+  product: { repo: 'example/fixture', path: '.', ref: 'HEAD' },
+  docsRepo: 'example/fixture',
+  capture: { appUrl: 'http://127.0.0.1:3000', viewport: { width: 1280, height: 800 }, themes: ['light'], views: [], clips: [] },
+  diagrams: { palette: {}, strict: false },
+};
+
+export default config;

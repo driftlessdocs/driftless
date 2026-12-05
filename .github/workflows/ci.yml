@@ -16,10 +16,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - run: npm run example:build
+      - name: Build the test site (multi-site build, landing page, theme settings)
+        run: npm run test:site
       - name: Check that the built sites load nothing from other hosts (PRIVACY.md)
         run: |
-          if grep -rEn '(@import url\("?|src="|url\()https?://' dist examples/*/dist; then
+          if grep -rEn '(@import url\("?|src="|url\()https?://' dist test/fixture/dist; then
             echo "A built page loads a file from another host. Serve it from the site, or update PRIVACY.md."
             exit 1
           fi

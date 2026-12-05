@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 process.env.ASTRO_TELEMETRY_DISABLED = '1';
 process.env.ASTRO_DISABLE_UPDATE_CHECK = 'true';
 
-// The site to build: the repo root, or another folder with DRIFTLESS_ROOT (for example examples/open-webui).
+// The site to build: the repo root, or another folder with DRIFTLESS_ROOT (a second site folder).
 const root = resolve(process.env.DRIFTLESS_ROOT ?? '.');
 process.env.DRIFTLESS_ROOT = root;
 const { default: config } = await import(pathToFileURL(join(root, 'driftless.config.ts')).href);

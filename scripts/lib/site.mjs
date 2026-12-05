@@ -1,5 +1,5 @@
 // Finds the site that a script works on. A site is a folder with driftless.config.ts, docs/ and public/.
-// The default is the repo root. Set DRIFTLESS_ROOT to work on another site, such as examples/open-webui.
+// The default is the repo root. Set DRIFTLESS_ROOT to work on another site, such as a second site folder.
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 

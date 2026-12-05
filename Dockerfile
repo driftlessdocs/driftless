@@ -1,8 +1,8 @@
 # The docs as a static site on unprivileged nginx, port 8080. About 20 MB to download (76 MB on disk).
 #   docker build -t my-docs .
 #   docker run -p 8080:8080 my-docs
-# To build another site in this repo, such as the example:
-#   docker build --build-arg DRIFTLESS_ROOT=examples/open-webui -t my-docs .
+# To build another site folder in this repo:
+#   docker build --build-arg DRIFTLESS_ROOT=path/to/site -t my-docs .
 # To include internal tabs (for a docs team), add --build-arg DRIFTLESS_INTERNAL=1.
 FROM node:24-alpine AS build
 WORKDIR /src

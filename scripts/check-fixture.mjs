@@ -1,0 +1,26 @@
+// Checks the CI test site build in test/fixture/dist: the landing page, the docs page and the theme CSS.
+// Run it after the build: npm run test:site
+import { existsSync, readFileSync } from 'node:fs';
+
+const dist = 'test/fixture/dist';
+const problems = [];
+const read = (f) => (existsSync(`${dist}/${f}`) ? readFileSync(`${dist}/${f}`, 'utf8') : (problems.push(`missing ${f}`), ''));
+
+const landing = read('index.html');
+if (landing && !landing.includes('data-fixture-landing')) problems.push('"/" is not the landing page');
+if (landing && !landing.includes('href="/start"')) problems.push('the landing page does not link to the first docs page');
+if (landing && !landing.includes('html:root{') ) problems.push('the landing page has no theme CSS');
+if (landing && !landing.includes('--bg:#f6f7ee')) problems.push('theme.background is not applied');
+if (landing && !landing.includes("html[data-theme='dark']{--bg:#161e28")) problems.push('the dark theme values are missing');
+
+const page = read('start/index.html');
+if (page && !page.includes('--primary:#0f766e')) problems.push('theme.accent is not applied on docs pages');
+if (page && !page.includes('class="logo" href="/"')) problems.push('the logo does not link to the landing page');
+
+if (existsSync(`${dist}/fonts`)) problems.push('fonts were copied, but theme.fonts is "system"');
+
+if (problems.length) {
+  console.error(`Test site: ${problems.length} problem(s)\n${problems.map((p) => `- ${p}`).join('\n')}`);
+  process.exit(1);
+}
+console.log('Test site: landing page, docs page and theme settings are correct.');

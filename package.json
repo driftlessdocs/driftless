@@ -24,11 +24,7 @@
     "upstream:sync": "node scripts/upstream-sync.mjs --update",
     "check:sources": "node scripts/check-source-map.mjs",
     "check:drift": "node scripts/check-drift.mjs",
-    "example:dev": "DRIFTLESS_ROOT=examples/open-webui npm run dev",
-    "example:build": "DRIFTLESS_ROOT=examples/open-webui npm run build",
-    "example:screenshots": "DRIFTLESS_ROOT=examples/open-webui node scripts/capture.mjs",
-    "example:clips": "DRIFTLESS_ROOT=examples/open-webui node scripts/capture.mjs --clips",
-    "example:check": "DRIFTLESS_ROOT=examples/open-webui node scripts/check-source-map.mjs && DRIFTLESS_ROOT=examples/open-webui node scripts/check-drift.mjs --no-fetch"
+    "test:site": "DRIFTLESS_ROOT=test/fixture npm run build && node scripts/check-fixture.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",

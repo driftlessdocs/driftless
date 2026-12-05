@@ -3,7 +3,5 @@ dist
 .astro
 .git
 .github
-examples/*/dist
-examples/*/.astro
-examples/*/demo
+test
 public/fonts

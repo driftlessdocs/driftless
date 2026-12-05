@@ -1,0 +1,10 @@
+---
+import LandingLayout from '@driftless/layouts/LandingLayout.astro';
+import { docsHomeHref } from '@driftless/lib/nav';
+---
+<LandingLayout description="Test landing page.">
+  <main id="content" data-fixture-landing>
+    <h1>Fixture</h1>
+    <a href={docsHomeHref}>Docs</a>
+  </main>
+</LandingLayout>
