@@ -32,7 +32,7 @@ const config: DriftlessConfig = {
           'Add an entry to docs/nav.ts.',
           'Then create docs/pages/<slug>.mdx. Until the file exists, the page shows "Not written yet".',
         ],
-        sources: [{ title: 'Write a page', href: '/driftless/write-a-page' }],
+        sources: [{ title: 'Write a page', href: 'https://driftlessdocs.dev/write-a-page' }],
       },
     ],
   },

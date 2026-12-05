@@ -43,7 +43,7 @@ Keep the first version small: about 8 to 20 pages. Pages can be added later.
 After the user agrees:
 
 1. `driftless.config.ts`: set `site`, `product` (repo, local path, ref), `docsRepo`, and `capture.views` and `capture.clips` for the screens you chose.
-2. `docs/nav.ts`: replace the example tabs. Keep or delete the "Using Driftless" tab as the user prefers.
+2. `docs/nav.ts`: replace the example tabs.
 3. `docs/source-map.json`: one entry per page, with `type`, `sources` and `visuals`.
 4. Delete example pages in `docs/pages` that are no longer in the nav.
 5. Edit the product words table in `STYLE-GUIDE.md` with the product's own terms.

@@ -1,0 +1,8 @@
+---
+// The "/" route for a site with site.landing on. astro.config.mjs adds this route only then.
+// The landing page is <site>/landing/Landing.astro. A glob import keeps sites without one building.
+const pages = import.meta.glob<{ default: any }>('@site/landing/Landing.astro', { eager: true });
+const Landing = Object.values(pages)[0]?.default;
+if (!Landing) throw new Error('site.landing is on, but landing/Landing.astro is missing from the site folder.');
+---
+<Landing />

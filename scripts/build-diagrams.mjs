@@ -1,7 +1,7 @@
 // Exports each docs/diagrams/*.drawio file to a theme-aware SVG next to it.
 // Needs the draw.io desktop app (set DRAWIO to its path if it is not on PATH).
 // Run it after you change a diagram: npm run diagrams
-// Draw new diagrams with the drawio-design skill. See docs/pages/driftless/diagrams.mdx.
+// Draw new diagrams with the drawio-design skill. See https://driftlessdocs.dev/diagrams.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';

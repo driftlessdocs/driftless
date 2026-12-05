@@ -43,10 +43,26 @@ const accentVars = (c: string, mode: 'light' | 'dark') => {
   ].join(';');
 };
 
+// Panels, code blocks and borders are mixed from the page background, so they keep its tint.
+const backgroundVars = (c: string, mode: 'light' | 'dark') => {
+  const edge = mode === 'light' ? 'black' : 'white';
+  return [
+    `--bg:${c}`,
+    `--surface:color-mix(in srgb,${c} 55%,${mode === 'light' ? 'white' : 'black'})`,
+    `--paper:color-mix(in srgb,${c} 96%,${edge})`,
+    `--surface-3:color-mix(in srgb,${c} 92%,${edge})`,
+    `--code-bg:color-mix(in srgb,${c} 96%,${edge})`,
+    `--astro-code-background:color-mix(in srgb,${c} 96%,${edge})`,
+    `--border:color-mix(in srgb,${c} 88%,${edge})`,
+    `--border-strong:color-mix(in srgb,${c} 80%,${edge})`,
+    '',
+  ].join(';');
+};
+
 function themeCss(): string {
   const t = config.theme;
-  const light = fontVars() + (t?.accent ? accentVars(t.accent.light, 'light') : '') + (t?.diagramAccent ? `--d-accent:${t.diagramAccent.light};` : '');
-  const dark = (t?.accent ? accentVars(t.accent.dark, 'dark') : '') + (t?.diagramAccent ? `--d-accent:${t.diagramAccent.dark};` : '');
+  const light = fontVars() + (t?.background ? backgroundVars(t.background.light, 'light') : '') + (t?.accent ? accentVars(t.accent.light, 'light') : '') + (t?.diagramAccent ? `--d-accent:${t.diagramAccent.light};` : '');
+  const dark = (t?.background ? backgroundVars(t.background.dark, 'dark') : '') + (t?.accent ? accentVars(t.accent.dark, 'dark') : '') + (t?.diagramAccent ? `--d-accent:${t.diagramAccent.dark};` : '');
   // html:root and html[data-theme] outrank the defaults in tokens.css, whatever order the styles load in.
   // The dark block comes last, so it wins over the light values in dark mode.
   return [

@@ -27,9 +27,22 @@ export default defineConfig({
   build: { format: 'directory' },
   devToolbar: { enabled: false },
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
-  redirects: { '/': `/${config.site.home}` },
-  integrations: [mdx()],
-  vite: { resolve: { alias: { '@site': root } } },
+  // "/" is the site's landing page when it has one (site.landing), or a redirect to the first docs page.
+  redirects: config.site.landing ? {} : { '/': `/${config.site.home}` },
+  integrations: [
+    mdx(),
+    {
+      // Serves <site>/landing/Landing.astro at "/" when site.landing is on.
+      name: 'driftless-landing',
+      hooks: {
+        'astro:config:setup': ({ injectRoute }) => {
+          if (config.site.landing) injectRoute({ pattern: '/', entrypoint: './src/landing/LandingRoute.astro' });
+        },
+      },
+    },
+  ],
+  // @site is the site folder. @driftless is the framework, for landing pages in any site folder.
+  vite: { resolve: { alias: { '@site': root, '@driftless': resolve('src') } } },
   markdown: {
     // Code colours come from tokens in src/styles/tokens.css, so they follow the theme.
     shikiConfig: { theme: 'css-variables', wrap: false },

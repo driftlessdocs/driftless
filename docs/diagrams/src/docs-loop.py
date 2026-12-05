@@ -1,6 +1,13 @@
+"""How Driftless keeps docs current (flowchart). Generates ../docs-loop.drawio.
+
+Run once to create the file. After that, edit the .drawio in place: never regenerate over manual edits.
+"""
+import os
 import sys
-S='<drawio-design skill folder>/scripts'
-sys.path.insert(0, S)
+from pathlib import Path
+
+SKILL = Path(os.environ.get('DRAWIO_DESIGN_SKILL', Path.home() / '.claude/plugins/cache/mitchstares-skills/drawio-design/0.3.0/skills/drawio-design'))
+sys.path.insert(0, str(SKILL / 'scripts'))
 from ddio import Diagram
 d = Diagram('docs-loop', 560, 292, skin='light', profile='default', page_name='How Driftless keeps docs current')
 W, H = 140, 64
@@ -16,4 +23,4 @@ d.edge(dpr, site, 'merge', exit=(0.5, 1), entry=(0.5, 0), label_offset=(28, 0), 
 d.edge(site, drift, 'reads', exit=(0, 0.5), entry=(1, 0.5), label_offset=(0, -14))
 d.edge(issue, skill, 'sweep', points=[(90, 146), (248, 146)], exit=(0.5, 0), entry=(36/140, 1), label_pos=0, label_offset=(0, -12), dashed=True)
 d.edge(drift, issue, 'opens', exit=(0, 0.5), entry=(1, 0.5), label_offset=(0, -14))
-d.save('./docs/diagrams/docs-loop.drawio')
+print(d.save(Path(__file__).resolve().parents[1] / 'docs-loop.drawio'))

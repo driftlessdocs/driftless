@@ -3,6 +3,6 @@
   "include": [".astro/types.d.ts", "**/*"],
   "exclude": ["dist", "examples/*/dist"],
   "compilerOptions": {
-    "paths": { "@site/*": ["./*"] }
+    "paths": { "@site/*": ["./*"], "@driftless/*": ["./src/*"] }
   }
 }

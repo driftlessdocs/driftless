@@ -53,7 +53,7 @@ codex plugin add drawio-design@mitchstares-skills
 
 **Other agents:** `AGENTS.md` tells the agent which skill file in `plugin/skills` to read for each task.
 
-Then open **Using Driftless** in the site for the full guide.
+The full guide is at [driftlessdocs.dev](https://driftlessdocs.dev). That site is built with Driftless, in its own repo: [driftless-site](https://github.com/MitchStares/driftless-site).
 
 ## Limits
 

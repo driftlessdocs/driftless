@@ -9,3 +9,4 @@ public/fonts
 examples/*/dist
 examples/*/public/fonts
 examples/*/.astro
+__pycache__

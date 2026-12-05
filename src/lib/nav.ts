@@ -36,4 +36,7 @@ export const allPages = flatten(allTabs);
 
 export const href = (slug: string) => `/${slug}`;
 export const firstPage = (tab: NavTab) => pages.find((p) => p.tab.id === tab.id)!;
-export const homeHref = href(site.home);
+/** The first docs page. */
+export const docsHomeHref = href(site.home);
+/** The site home: the landing page if the site has one, else the first docs page. */
+export const homeHref = site.landing ? '/' : docsHomeHref;

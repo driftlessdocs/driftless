@@ -93,6 +93,8 @@ export interface DriftlessConfig {
     accent?: ThemeColour;
     /** Accent colour in diagrams (--d-accent). Defaults to the drawio-design skin accent. */
     diagramAccent?: ThemeColour;
+    /** Page background. Panels and code blocks are mixed from it. Defaults to white and near-black. */
+    background?: ThemeColour;
   };
   site: {
     /** Product name, used in the footer and the Ask panel. */
@@ -105,8 +107,13 @@ export interface DriftlessConfig {
     cta?: { label: string; href: string };
     /** Logos in public/brand. Leave out to show the site name as text. */
     logo?: { light: string; dark: string; width?: number; height?: number };
-    /** Slug of the home page. "/" redirects here. */
+    /** Slug of the first docs page. "/" redirects here, unless `landing` is on. */
     home: string;
+    /**
+     * Show a landing page at "/". The site folder must have landing/Landing.astro.
+     * Build it with src/layouts/LandingLayout.astro. The docs still start at `home`.
+     */
+    landing?: boolean;
     /** Footer copyright holder. Defaults to site.name. */
     copyright?: string;
     /** Banner text shown at the top of every page, for example "Unofficial docs". */

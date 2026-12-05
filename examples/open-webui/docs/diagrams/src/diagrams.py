@@ -1,7 +1,10 @@
 import sys
-sys.path.insert(0, '<drawio-design skill folder>/scripts')
+from pathlib import Path
+import os
+SKILL = Path(os.environ.get('DRAWIO_DESIGN_SKILL', Path.home() / '.claude/plugins/cache/mitchstares-skills/drawio-design/0.3.0/skills/drawio-design'))
+sys.path.insert(0, str(SKILL / 'scripts'))
 from ddio import Diagram
-OUT = './examples/open-webui/docs/diagrams'
+OUT = Path(__file__).resolve().parents[1]
 
 # 1. Architecture
 d = Diagram('architecture', 560, 348, skin='light', profile='default', page_name='Parts of an Open WebUI deployment')

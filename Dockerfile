@@ -1,5 +1,4 @@
 # The docs as a static site on unprivileged nginx, port 8080. About 20 MB to download (76 MB on disk).
-# Adapted from an earlier docs image.
 #   docker build -t my-docs .
 #   docker run -p 8080:8080 my-docs
 # To build another site in this repo, such as the example:
