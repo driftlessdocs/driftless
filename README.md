@@ -1,48 +1,81 @@
-# Driftless
+<!-- Using this template for your own docs? The driftless-init skill replaces this README with one for your site. -->
 
-Your code changes. Your docs should change with it.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MitchStares/driftless-site/main/public/media/readme/banner-dark.svg">
+    <img alt="Driftless. Your code changes. Your docs change with it." src="https://raw.githubusercontent.com/MitchStares/driftless-site/main/public/media/readme/banner-light.svg" width="100%">
+  </picture>
+</p>
 
-Driftless is an open-source, self-hosted docs framework for teams that build with coding agents. It is a static docs site and a set of agent skills. The skills write pages from your code, update them from each pull request, keep your draw.io architecture diagrams current, and capture screenshots and short clips. Scripts that do not use AI find the pages that a change can make out of date.
+<p align="center">
+  Open-source docs that stay in step with your code.<br>
+  Your coding agent updates pages, diagrams and screenshots from each pull request. You review and merge.
+</p>
 
-Use it for a side project, an internal enterprise app, or a customer-facing SaaS product.
+<p align="center">
+  <a href="https://github.com/MitchStares/driftless/actions/workflows/ci.yml"><img alt="Build" src="https://github.com/MitchStares/driftless/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-0f766e"></a>
+  <img alt="Node.js 24 or later" src="https://img.shields.io/badge/node-%E2%89%A524-0f766e">
+  <a href="https://driftlessdocs.dev/skills"><img alt="Works with Claude Code and Codex" src="https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex-0f766e"></a>
+  <a href="PRIVACY.md"><img alt="No telemetry" src="https://img.shields.io/badge/telemetry-none-0f766e"></a>
+</p>
+
+<p align="center">
+  <a href="https://driftlessdocs.dev"><b>Docs</b></a> ·
+  <a href="https://driftlessdocs.dev/agents"><b>For coding agents</b></a> ·
+  <a href="https://github.com/MitchStares/driftless-site/tree/main/examples/open-webui"><b>Example site</b></a> ·
+  <a href="PRIVACY.md"><b>Privacy</b></a>
+</p>
+
+---
 
 ## Why Driftless
 
-- **Diagrams that stay true to the code.** Architecture diagrams are editable draw.io files, not images. When the infrastructure changes, the agent edits the diagram in place and keeps your manual edits. Exports follow the site's light and dark themes. Drawn with [drawio-design](https://github.com/MitchStares/drawio-design).
-- **Pages linked to code.** `docs/source-map.json` ties each page to the product files it describes. Each page records the product commit it was checked against.
-- **Drift checks.** A check lists the pages that each product pull request affects, and a weekly workflow keeps one "Docs drift" issue up to date. Both are advisory by default.
-- **Your agent, your hosting.** The skills run in Claude Code, Codex, or any agent that reads `AGENTS.md`. The site is static files on any host, or a small container behind your own sign-in.
-- **No telemetry.** No install ping, no analytics, no hosted service. See [PRIVACY.md](PRIVACY.md).
+- **Diagrams that stay true to the code.** Architecture diagrams are editable draw.io files. When the code changes, the agent edits the diagram in place and keeps your manual edits.
+- **Pages linked to code.** Each page lists the product files it describes, and the commit it was checked against.
+- **A check on each pull request.** It lists the pages that a change can make out of date. It blocks a merge only if you turn that on.
+- **Your agent, your host.** The skills run in Claude Code, Codex, or any agent that reads `AGENTS.md`. The site is static files on any host.
+- **No telemetry.** No install ping, no analytics, no hosted service. [PRIVACY.md](PRIVACY.md) lists every network call.
 
-## What you get
+## How it works
 
-- **A fast static site.** Astro and MDX. Tabs, sidebar, search, light and dark themes, system fonts by default, API reference pages, versions, and copy-as-Markdown on every page.
-- **Output for AI tools.** `llms.txt`, `llms-full.txt`, a plain Markdown copy of every page, and an Ask panel that you can connect to a model.
-- **Repeatable images.** Screenshots and clips are defined in config and captured with Playwright, in light and dark, from seeded demo data.
-- **Agent skills.** `driftless-init`, `docs-update`, `docs-diagram` and `docs-capture`, plus `ste80-humanizer` for plain-English writing.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MitchStares/driftless-site/main/public/media/readme/how-it-works-dark.svg">
+  <img alt="A product pull request goes to the docs-update skill, which opens a docs pull request. The docs site builds. A weekly drift check opens an issue for pages to review, and the sweep fixes them." src="https://raw.githubusercontent.com/MitchStares/driftless-site/main/public/media/readme/how-it-works-light.svg" width="100%">
+</picture>
 
-## Start
+1. You open a product pull request.
+2. A check lists the docs pages that it affects.
+3. Your agent drafts a linked docs pull request: pages, diagrams and screenshots.
+4. You review. The product merges first, then the docs record the merge commit.
+
+A weekly check finds anything that slipped through.
+
+## Quickstart
+
+**1. Create your docs repo from this template.**
 
 ```bash
-git clone https://github.com/MitchStares/driftless my-docs
-cd my-docs
-rm -rf .git && git init
-npm install
+gh repo create my-docs --template MitchStares/driftless --private --clone
+cd my-docs && npm install
 npm run dev      # http://127.0.0.1:4322
 ```
 
-Then install the skills and run `driftless-init` in your agent.
+**2. Install the skills in your agent.**
 
-**Claude Code:**
+<details open>
+<summary><b>Claude Code</b></summary>
 
 ```text
 /plugin marketplace add MitchStares/driftless
 /plugin install driftless@driftless
 ```
 
-This also installs the drawio-design and ste80-humanizer plugins. Plugin auto-update is off for community marketplaces. Turn it on in `/plugin` → **Marketplaces**, or update with `claude plugin update driftless@driftless`.
+This also installs [drawio-design](https://github.com/MitchStares/drawio-design) and [ste80-humanizer](https://github.com/Dodaios/ste80-humanizer).
+</details>
 
-**Codex:**
+<details>
+<summary><b>Codex</b></summary>
 
 ```bash
 codex plugin marketplace add MitchStares/driftless
@@ -50,68 +83,135 @@ codex plugin add driftless@driftless
 codex plugin marketplace add MitchStares/drawio-design
 codex plugin add drawio-design@mitchstares-skills
 ```
+</details>
 
-**Other agents:** `AGENTS.md` tells the agent which skill file in `plugin/skills` to read for each task.
+<details>
+<summary><b>Other agents</b></summary>
 
-The full guide is at [driftlessdocs.dev](https://driftlessdocs.dev). That site is built with Driftless, in its own repo: [driftless-site](https://github.com/MitchStares/driftless-site).
+No install. `AGENTS.md` tells the agent which skill file in `plugin/skills` to read for each task.
+</details>
 
-## Limits
+**3. Run `driftless-init`** in the docs repo. It reads your product code, proposes the page structure and drafts the first pages.
 
-- The drift check compares file paths. A changed source file means a page *can* be out of date. It does not prove the page is wrong, and it cannot find a wrong page whose sources did not change.
-- Checks are advisory. The pull request check can block a merge, but only if you turn that on.
-- The pull request workflow (`templates/github/docs-impact.yml`) is in beta.
-- Diagram export needs the draw.io desktop app. Clips need `ffmpeg`. The prose checker needs Python 3.
-- The docs and the product live in separate repos. One repo for both is not supported yet.
+> [!TIP]
+> Or let your agent do all of it. Tell it: *Set up Driftless for this repo, from driftlessdocs.dev/agents.*
 
-## Where things are
+## See it working
 
-| Path | What it holds |
+<a href="https://github.com/MitchStares/driftless-site/tree/main/examples/open-webui">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MitchStares/driftless-site/main/public/media/example-intro-dark.webp">
+    <img alt="A Driftless docs site: the introduction page of the Open WebUI example, with a product screenshot." src="https://raw.githubusercontent.com/MitchStares/driftless-site/main/public/media/example-intro-light.webp" width="100%">
+  </picture>
+</a>
+
+The [Open WebUI example](https://github.com/MitchStares/driftless-site/tree/main/examples/open-webui) has 21 pages, 3 diagrams, 13 screenshots and 1 clip. A script and seeded demo data make every image. It is unofficial and not affiliated with Open WebUI.
+
+[driftlessdocs.dev](https://driftlessdocs.dev) is built with Driftless too, and drift-checks itself against this repo.
+
+## What you get
+
+| Part | What it does |
 |---|---|
-| `driftless.config.ts` | Site, versions, Ask, product repo, capture and diagram settings |
-| `docs/nav.ts` | Tabs, groups and pages |
-| `docs/pages/` | Page content (`.mdx`) |
-| `docs/diagrams/` | `.drawio` sources and exported `.svg` |
-| `docs/source-map.json` | The product files behind each page |
-| `public/` | Logo, product images and clips |
-| `src/` | Framework code |
-| `plugin/` | The agent skills, with Claude Code and Codex plugin manifests |
-| `AGENTS.md` | Instructions for any coding agent |
-| `templates/github/` | Workflows to copy into the product repo |
-| `STYLE-GUIDE.md` | Writing rules and page types |
+| Static site | Astro and MDX: tabs, sidebar, search, light and dark themes, versions, API reference pages and an optional landing page |
+| Source map | `docs/source-map.json` links each page to the product files it describes |
+| Drift checks | `npm run check:drift` per pull request (`PRODUCT_BASE`) or for the whole site, with `--json` and `--fail` |
+| PR workflow | `templates/github/docs-impact.yml` comments on each product pull request with the affected pages |
+| Diagrams | Editable draw.io files, exported to SVG that follows the site theme |
+| Screenshots and clips | Defined in config, captured with Playwright, in light and dark |
+| Output for AI tools | `llms.txt`, `llms-full.txt` and a Markdown copy of every page |
+| Agent skills | `driftless-init`, `docs-update`, `docs-diagram` and `docs-capture` |
+
+## Configuration
+
+One file, `driftless.config.ts`, holds the settings. The defaults are neutral: system fonts and a plain accent, so readers download nothing extra.
+
+```ts
+theme: {
+  fonts: 'system',                                 // or 'geist', or your own self-hosted files
+  accent: { light: '#b45309', dark: '#f5a524' },   // buttons, links, selection
+  diagramAccent: { light: '#b45309', dark: '#f5a524' },
+},
+```
+
+Refer to [Set up your site](https://driftlessdocs.dev/setup) for every setting.
 
 ## Commands
 
 | Command | Use |
 |---|---|
-| `npm run dev` | Run the site locally. |
-| `npm run build` | Build the static site into `dist/`. |
+| `npm run dev` | Run the site locally |
+| `npm run build` | Build the static site into `dist/` |
 | `npm run diagrams` | Export `docs/diagrams/*.drawio` to theme-aware SVG. Needs the draw.io desktop app. |
-| `npm run screenshots` | Capture product images. Needs a running copy of the product. |
+| `npm run screenshots` | Capture product images from a running copy of the product |
 | `npm run clips` | Record short clips. Add `-- --gif` for GIFs. Needs `ffmpeg`. |
 | `npm run prose -- <file>` | Check the writing style. Needs Python 3. |
-| `npm run check:sources` | Check the source map against the product repo. |
-| `npm run check:drift` | List pages whose product files changed. Add `-- --issue` to update the GitHub issue, `-- --json` for JSON, or `-- --fail` to exit non-zero. Set `PRODUCT_BASE` to check one change. |
+| `npm run check:sources` | Check the source map against the product repo |
+| `npm run check:drift` | List pages whose product files changed |
 
-## Example
+## Where things are
 
-[Open WebUI example](https://github.com/MitchStares/driftless-site/tree/main/examples/open-webui): unofficial docs for Open WebUI, with a demo stack that makes every screenshot repeatable. It lives in the driftless-site repo, so this template stays small.
+| Path | What it holds |
+|---|---|
+| `driftless.config.ts` | Site, theme, versions, Ask, product repo, capture and diagram settings |
+| `docs/nav.ts` | Tabs, groups and pages |
+| `docs/pages/` | Page content (`.mdx`) |
+| `docs/diagrams/` | `.drawio` sources and exported `.svg` |
+| `docs/source-map.json` | The product files behind each page |
+| `plugin/` | The agent skills, with Claude Code and Codex plugin manifests |
+| `AGENTS.md` | Instructions for any coding agent |
+| `templates/github/` | Workflows to copy into the product repo |
+| `src/` | Framework code |
 
 ## Deploy
 
-Any static host works: Cloudflare Pages, Netlify, Vercel, Azure Static Web Apps, or GitHub Pages with a custom domain. Build with `npm run build` and publish `dist/`. Serve the site from the root of a domain or subdomain.
+Any static host works: Cloudflare Pages, Netlify, Vercel, Azure Static Web Apps, or GitHub Pages with a custom domain. Run `npm run build` and publish `dist/`. For internal docs, the `Dockerfile` serves the site from a small nginx container behind your own sign-in.
 
-## Privacy
+## Limits
 
-Driftless sends nothing to us or to anyone else. Astro's own telemetry and update check are off. [PRIVACY.md](PRIVACY.md) lists every network call that a script or workflow can make.
+- The drift check compares file paths. A changed file means that a page *can* be out of date. It does not prove that the page is wrong.
+- The pull request workflow is in beta.
+- Diagram export needs the draw.io desktop app. Clips need `ffmpeg`. The prose checker needs Python 3.
+- The docs and the product live in separate repos. One repo for both is not supported yet.
+
+## FAQ
+
+<details>
+<summary><b>Do I need Claude Code?</b></summary>
+
+No. The skills are plain Markdown. Claude Code and Codex install them as a plugin. Other agents read `AGENTS.md`. The site, the drift checks and the workflows run without any agent.
+</details>
+
+<details>
+<summary><b>Does the agent change my docs without review?</b></summary>
+
+No. Every change goes through a docs pull request that a person reviews and merges.
+</details>
+
+<details>
+<summary><b>Is there a hosted version?</b></summary>
+
+No. Driftless is static files and scripts that you run and host yourself.
+</details>
+
+<details>
+<summary><b>How do I get framework updates?</b></summary>
+
+For now, compare your copy with this repo and take the changes you want. An npm package for updates is on the roadmap.
+</details>
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Open an issue first for a large change. Run `npm run build` and `npm run test:site` before you open a pull request.
+
+## Acknowledgements
+
+- [drawio-design](https://github.com/MitchStares/drawio-design) draws the diagrams. It is a port of [diagram-design](https://github.com/cathrynlavery/diagram-design) by Cathryn Lavery.
+- [ste80-humanizer](https://github.com/Dodaios/ste80-humanizer) by Dodaios checks the writing. Its pattern catalogue is adapted from [humanizer](https://github.com/blader/humanizer) by Siqi Chen.
+- Built on [Astro](https://astro.build), with [Lucide](https://lucide.dev) icons and optional [Geist](https://vercel.com/font) fonts.
+
+Third-party licences are in [NOTICE.md](NOTICE.md).
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE). The vendored `ste80-humanizer` checker and the optional Geist fonts have their own licences. See [NOTICE.md](NOTICE.md).
-
-## Upstream plugins
-
-Driftless does not copy the drawio-design and ste80-humanizer skills. The marketplace lists them from their own repos, pinned to a tested version in `upstream.json`, and the driftless plugin depends on them. One install gets all three.
-
-Driftless copies only the prose checker (`vendor/ste80-humanizer/ste_check.py`), so that `npm run prose` and CI work without an agent.
-
-A weekly workflow (`.github/workflows/upstream-sync.yml`) moves the pins to the latest upstream versions, refreshes the checker, builds the site and opens one "Upstream sync" pull request. Run it by hand with `npm run upstream:sync`. `npm run upstream:check` also checks that the diagram palette covers drawio-design's colours.
+[MIT](LICENSE). Driftless started as the docs system for Flight Path.

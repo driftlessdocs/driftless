@@ -47,7 +47,8 @@ After the user agrees:
 3. `docs/source-map.json`: one entry per page, with `type`, `sources` and `visuals`.
 4. Delete example pages in `docs/pages` that are no longer in the nav.
 5. Edit the product words table in `STYLE-GUIDE.md` with the product's own terms.
-6. Run `npm run check:sources`. Fix every problem it lists.
+6. Replace `README.md`. The template README describes Driftless, not these docs. Write a short README: what the docs cover, how to run them (`npm install`, `npm run dev`), where they deploy, and that they are built with Driftless.
+7. Run `npm run check:sources`. Fix every problem it lists.
 
 ## 4. Draft the first pages
 
