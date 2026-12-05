@@ -16,13 +16,13 @@
   <a href="https://github.com/MitchStares/driftless/actions/workflows/ci.yml"><img alt="Build" src="https://github.com/MitchStares/driftless/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-0f766e"></a>
   <img alt="Node.js 24 or later" src="https://img.shields.io/badge/node-%E2%89%A524-0f766e">
-  <a href="https://driftlessdocs.dev/skills"><img alt="Works with Claude Code and Codex" src="https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex-0f766e"></a>
+  <a href="https://driftlessdocs.com/skills"><img alt="Works with Claude Code and Codex" src="https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex-0f766e"></a>
   <a href="PRIVACY.md"><img alt="No telemetry" src="https://img.shields.io/badge/telemetry-none-0f766e"></a>
 </p>
 
 <p align="center">
-  <a href="https://driftlessdocs.dev"><b>Docs</b></a> ·
-  <a href="https://driftlessdocs.dev/agents"><b>For coding agents</b></a> ·
+  <a href="https://driftlessdocs.com"><b>Docs</b></a> ·
+  <a href="https://driftlessdocs.com/agents"><b>For coding agents</b></a> ·
   <a href="https://github.com/MitchStares/driftless-site/tree/main/examples/open-webui"><b>Example site</b></a> ·
   <a href="PRIVACY.md"><b>Privacy</b></a>
 </p>
@@ -94,7 +94,7 @@ No install. `AGENTS.md` tells the agent which skill file in `plugin/skills` to r
 **3. Run `driftless-init`** in the docs repo. It reads your product code, proposes the page structure and drafts the first pages.
 
 > [!TIP]
-> Or let your agent do all of it. Tell it: *Set up Driftless for this repo, from driftlessdocs.dev/agents.*
+> Or let your agent do all of it. Tell it: *Set up Driftless for this repo, from driftlessdocs.com/agents.*
 
 ## See it working
 
@@ -107,7 +107,7 @@ No install. `AGENTS.md` tells the agent which skill file in `plugin/skills` to r
 
 The [Open WebUI example](https://github.com/MitchStares/driftless-site/tree/main/examples/open-webui) has 21 pages, 3 diagrams, 13 screenshots and 1 clip. A script and seeded demo data make every image. It is unofficial and not affiliated with Open WebUI.
 
-[driftlessdocs.dev](https://driftlessdocs.dev) is built with Driftless too, and drift-checks itself against this repo.
+[driftlessdocs.com](https://driftlessdocs.com) is built with Driftless too, and drift-checks itself against this repo.
 
 ## What you get
 
@@ -134,7 +134,7 @@ theme: {
 },
 ```
 
-Refer to [Set up your site](https://driftlessdocs.dev/setup) for every setting.
+Refer to [Set up your site](https://driftlessdocs.com/setup) for every setting.
 
 ## Commands
 
