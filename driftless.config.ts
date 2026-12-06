@@ -15,6 +15,7 @@ const config: DriftlessConfig = {
     name: 'Driftless',
     docsTitle: 'Driftless Docs',
     // url: 'https://docs.example.com', // the deployed site, for sitemap.xml and robots.txt
+    // contentSignals: { search: true, 'ai-input': true, 'ai-train': true }, // Content-Signal in robots.txt
     website: 'https://github.com/MitchStares/driftless',
     cta: { label: 'GitHub', href: 'https://github.com/MitchStares/driftless' },
     // logo: { light: '/brand/logo-light.svg', dark: '/brand/logo-dark.svg', width: 120, height: 32 },

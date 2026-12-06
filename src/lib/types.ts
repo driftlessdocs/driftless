@@ -106,6 +106,11 @@ export interface DriftlessConfig {
      * sitemap.xml and robots.txt their full URLs. The SITE_URL environment variable overrides it.
      */
     url?: string;
+    /**
+     * How the site lets crawlers use its content, as a Content-Signal line in robots.txt
+     * (contentsignals.org). Leave a use out to state no preference for it.
+     */
+    contentSignals?: { search?: boolean; 'ai-input'?: boolean; 'ai-train'?: boolean };
     /** Product website, linked in the footer. Leave empty to hide the link. */
     website?: string;
     /** Primary button in the header. Leave out to hide it. */
