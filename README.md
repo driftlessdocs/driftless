@@ -2,8 +2,8 @@
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MitchStares/driftless-site/main/public/media/readme/banner-dark.svg">
-    <img alt="Driftless. Your code changes. Your docs change with it." src="https://raw.githubusercontent.com/MitchStares/driftless-site/main/public/media/readme/banner-light.svg" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/banner-dark.svg">
+    <img alt="Driftless. Your code changes. Your docs change with it." src=".github/readme/banner-light.svg" width="100%">
   </picture>
 </p>
 
@@ -40,8 +40,8 @@
 ## How it works
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MitchStares/driftless-site/main/public/media/readme/how-it-works-dark.svg">
-  <img alt="A product pull request goes to the docs-update skill, which opens a docs pull request. The docs site builds. A weekly drift check opens an issue for pages to review, and the sweep fixes them." src="https://raw.githubusercontent.com/MitchStares/driftless-site/main/public/media/readme/how-it-works-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/how-it-works-dark.svg">
+  <img alt="A product pull request goes to the docs-update skill, which opens a docs pull request. The docs site builds. A weekly drift check opens an issue for pages to review, and the sweep fixes them." src=".github/readme/how-it-works-light.svg" width="100%">
 </picture>
 
 1. You open a product pull request.
@@ -110,8 +110,8 @@ No install. `AGENTS.md` tells the agent which skill file in `plugin/skills` to r
 
 <a href="https://github.com/MitchStares/driftless-site/tree/main/examples/open-webui">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/MitchStares/driftless-site/main/public/media/example-intro-dark.webp">
-    <img alt="A Driftless docs site: the introduction page of the Open WebUI example, with a product screenshot." src="https://raw.githubusercontent.com/MitchStares/driftless-site/main/public/media/example-intro-light.webp" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/example-intro-dark.webp">
+    <img alt="A Driftless docs site: the introduction page of the Open WebUI example, with a product screenshot." src=".github/readme/example-intro-light.webp" width="100%">
   </picture>
 </a>
 

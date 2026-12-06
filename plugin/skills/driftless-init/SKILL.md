@@ -60,7 +60,7 @@ After the user agrees:
 3. `docs/source-map.json`: one entry per page, with `type`, `sources` and `visuals`.
 4. Delete example pages in `docs/pages` that are no longer in the nav.
 5. Edit the product words table in `STYLE-GUIDE.md` with the product's own terms.
-6. Separate layout: write a short `README.md` for the docs repo. Say what the docs cover, how to run them (`npm install`, `npm run dev`), where they deploy, and that Driftless builds them. In-app: do not change the app's README. Add one line that links the docs folder, only if the user agrees.
+6. Separate layout: write a short `README.md` for the docs repo. Say what the docs cover, how to run them (`npm install`, `npm run dev`), where they deploy, and that Driftless builds them. If the repo has `.github/readme/` (images for the Driftless README), delete it. In-app: do not change the app's README. Add one line that links the docs folder, only if the user agrees.
 7. Run `npm run check:sources`. Fix every problem it lists.
 
 ## 4. Draft the first pages
