@@ -51,6 +51,7 @@
 .callout > .icon { margin-top: 3px; color: var(--accent); }
 .callout > div > strong { display: block; color: var(--text); }
 .callout-body > :last-child, .callout p { margin-bottom: 0; }
+.confirm { color: inherit; background: var(--warn-soft); border-bottom: 1px dashed var(--warn); border-radius: 2px; padding: 0 2px; cursor: help; }
 .callout[data-type='tip'] { background: var(--tip-soft); border-color: var(--tip-line); }
 .callout[data-type='tip'] > .icon { color: var(--ok); }
 .callout[data-type='warning'] { background: var(--warn-soft); border-color: var(--warn-line); }

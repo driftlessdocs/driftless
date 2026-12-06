@@ -7,8 +7,10 @@
 #   and keeps one comment on the pull request up to date;
 # - builds the docs site when the pull request touches docs, and attaches the built site to the run
 #   as an artifact. Reviewers download it and open index.html, or serve it with any static server;
+# - lists pages that still have a <Confirm> marker: a statement that the agent could not tie to code;
 # - fails when REQUIRE_DOCS is 'true' and a page needs an update, unless the pull request body has a
-#   line "Docs: not needed (<reason>)". Make the check required in branch protection to enforce it.
+#   line "Docs: not needed (<reason>)". It also fails then while a <Confirm> marker remains.
+#   Make the check required in branch protection to enforce it.
 # Every Monday it also checks every page for drift and keeps one "Docs drift" issue up to date.
 #
 # It needs no secrets, because the docs and the code are in this repo. It uses the pull_request
@@ -55,7 +57,7 @@ jobs:
           npx driftless-docs check:drift --no-fetch > "$RUNNER_TEMP/impact.md"
           npx driftless-docs check:drift --no-fetch --json > "$RUNNER_TEMP/impact.json"
           cat "$RUNNER_TEMP/impact.md" >> "$GITHUB_STEP_SUMMARY"
-          node -e "const r = require('$RUNNER_TEMP/impact.json'); console.log('stale=' + r.stale.length); console.log('updated=' + r.updated.length)" >> "$GITHUB_OUTPUT"
+          node -e "const r = require('$RUNNER_TEMP/impact.json'); console.log('stale=' + r.stale.length); console.log('updated=' + r.updated.length); console.log('confirm=' + r.confirm.length)" >> "$GITHUB_OUTPUT"
           if git diff --quiet "origin/$GITHUB_BASE_REF...HEAD" -- .; then echo "site=0" >> "$GITHUB_OUTPUT"; else echo "site=1" >> "$GITHUB_OUTPUT"; fi
       - name: Update the pull request comment
         # Fork pull requests get a read-only token, so this step can fail there. The summary still has the result.
@@ -70,7 +72,7 @@ jobs:
             --jq ".[] | select(.body | startswith(\"$marker\")) | .id" | head -n 1)
           if [ -n "$id" ]; then
             gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/comments/$id" -F body=@"$RUNNER_TEMP/body.md" > /dev/null
-          elif [ "${{ steps.check.outputs.stale }}" != "0" ]; then
+          elif [ "${{ steps.check.outputs.stale }}" != "0" ] || [ "${{ steps.check.outputs.confirm }}" != "0" ]; then
             gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$RUNNER_TEMP/body.md" > /dev/null
           fi
       - name: Build the docs site
@@ -83,6 +85,11 @@ jobs:
           name: docs-site-${{ github.event.pull_request.head.sha }}
           path: ${{ env.SITE_DIR }}/dist
           retention-days: 14
+      - name: Require confirmed statements
+        if: env.REQUIRE_DOCS == 'true' && steps.check.outputs.confirm != '0'
+        run: |
+          echo "${{ steps.check.outputs.confirm }} docs pages still have a <Confirm> marker. Check each statement against the code, then remove the marker."
+          exit 1
       - name: Require docs for affected pages
         if: env.REQUIRE_DOCS == 'true' && steps.check.outputs.stale != '0'
         env:

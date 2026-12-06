@@ -1,0 +1,8 @@
+---
+// Marks a statement that the agent could not tie to product code. A reviewer confirms it and
+// removes the marker. `npm run check:drift` lists every page that still has one.
+interface Props { reason?: string }
+const { reason } = Astro.props;
+const label = `Needs confirmation${reason ? `: ${reason}` : ''}`;
+---
+<mark class="confirm" title={label} aria-label={label}><slot /></mark>

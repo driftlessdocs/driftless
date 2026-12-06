@@ -123,6 +123,18 @@ try {
   r = drift(docs, { PRODUCT_BASE: 'HEAD~1' }, '--fail');
   expect('separate impact: lists the page and does not count it as updated', slugs(r.stale) === PAGE && !r.updated.length);
 
+  // A <Confirm> marker: listed in both modes, and --fail fails on it.
+  const docsPage = page.replace(site, docs);
+  const before = readFileSync(docsPage, 'utf8');
+  write(docsPage, `${before}\nExports finish in <Confirm reason="No limit in the code">about one minute</Confirm>.\n`);
+  r = drift(docs, {}, '--fail');
+  expect('confirm: drift mode lists the marker and fails', r.confirm.some((p) => p.slug === PAGE && p.markers === 1) && r.status === 1);
+  r = drift(docs, { PRODUCT_BASE: 'HEAD' });
+  expect('confirm: impact mode lists the marker', r.confirm.some((p) => p.slug === PAGE));
+  write(docsPage, before);
+  r = drift(docs);
+  expect('confirm: no marker, no entry', !r.confirm.length);
+
   // Optional: the packed package, installed and built in the in-app site.
   if (process.argv.includes('--pack')) {
     const tgz = sh('npm', ['pack', '--silent', '--pack-destination', tmp], pkg).split('\n').pop();
@@ -130,8 +142,11 @@ try {
     pkgJson.dependencies['driftless-docs'] = `file:${join(tmp, tgz)}`;
     write(join(site, 'package.json'), `${JSON.stringify(pkgJson, null, 2)}\n`);
     sh('npm', ['install', '--silent', '--no-audit', '--no-fund'], site);
+    write(page, `${readFileSync(page, 'utf8')}\nA <Confirm reason="test">marked statement</Confirm>.\n`);
     const build = spawnSync('npm', ['run', 'build'], { cwd: site, env, encoding: 'utf8' });
     expect('package: the in-app site builds from the packed package', build.status === 0 && /Complete!/.test(build.stdout));
+    const html = build.status === 0 ? readFileSync(join(site, 'dist', PAGE, 'index.html'), 'utf8') : '';
+    expect('package: a <Confirm> marker renders highlighted', /<mark class="confirm"[^>]*title="Needs confirmation: test"/.test(html));
     if (build.status !== 0) console.error(build.stdout.slice(-2000), build.stderr.slice(-2000));
   }
 } finally {

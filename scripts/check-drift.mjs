@@ -14,12 +14,15 @@
 // Usage: npm run check:drift                       print the report
 //        npm run check:drift -- --issue            also keep one "Docs drift" GitHub issue up to date
 //        npm run check:drift -- --json             print the result as JSON
-//        npm run check:drift -- --fail             exit with code 1 if a page needs review
+//        npm run check:drift -- --fail             exit with code 1 if a page needs review or has a <Confirm> marker
 //                                                  (in-app impact mode: a source changed and its page did not)
 //        PRODUCT_BASE=main PRODUCT_REF=HEAD npm run check:drift    impact of one change
 //
 // The product repo is set in driftless.config.ts (override with PRODUCT_REPO and PRODUCT_REF).
 // It must be a git checkout. The script only fetches and reads. It never changes the working tree.
+// In both modes it also lists pages that still have a <Confirm> marker: a statement that the agent
+// could not tie to product code. --fail fails on these too, so that no marker is published.
+//
 // The result shows possible staleness. It does not prove that a page is wrong.
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
@@ -57,6 +60,7 @@ const stale = [];
 const updated = [];
 const broken = [];
 const unverified = [];
+const confirm = [];
 const covered = new Set();
 let written = 0;
 
@@ -66,6 +70,8 @@ for (const [slug, entry] of Object.entries(map)) {
   written += 1;
   const text = readFileSync(file, 'utf8');
   const images = /<(Screenshot|Clip)\b/.test(text);
+  const markers = (text.match(/<Confirm\b/g) ?? []).length;
+  if (markers) confirm.push({ slug, markers });
   // Read `verified` from the front matter only, so examples in the page body do not count.
   const front = text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';
   const commit = front.match(/^verified:\s*\n\s+commit:\s*["']?([0-9a-f]{7,40})/m)?.[1];
@@ -118,6 +124,7 @@ const result = {
   unverified,
   broken,
   unmapped,
+  confirm,
 };
 
 const report = range ? impactReport(result) : driftReport(result);
@@ -126,7 +133,7 @@ if (args.has('--json')) console.log(JSON.stringify(result, null, 2));
 else console.log(report);
 
 if (args.has('--issue')) {
-  const needsIssue = stale.length || unverified.length || broken.length;
+  const needsIssue = stale.length || unverified.length || broken.length || confirm.length;
   const open = JSON.parse(run('gh', ['issue', 'list', '-R', DOCS_REPO, '--state', 'open', '--search', `"${ISSUE_TITLE}" in:title`, '--json', 'number,title']))
     .find((i) => i.title === ISSUE_TITLE);
   if (needsIssue && open) run('gh', ['issue', 'edit', '-R', DOCS_REPO, String(open.number), '--body-file', '-'], { input: report });
@@ -134,7 +141,7 @@ if (args.has('--issue')) {
   else if (open) run('gh', ['issue', 'close', '-R', DOCS_REPO, String(open.number), '--comment', `All written pages match \`${head}\`.`]);
 }
 
-if (args.has('--fail') && (stale.length || broken.length)) process.exit(1);
+if (args.has('--fail') && (stale.length || broken.length || confirm.length)) process.exit(1);
 
 function pageLines(pages, label) {
   return pages.flatMap((p) => [
@@ -152,8 +159,16 @@ function driftReport(r) {
   if (r.stale.some((p) => p.images)) out.push('', 'Recapture product images with `npm run screenshots` and `npm run clips` before you close this review.');
   if (r.unverified.length) out.push('', `No \`verified\` commit: ${r.unverified.map((s) => `\`${s}\``).join(', ')}.`);
   if (r.broken.length) out.push('', 'Problems:', ...r.broken.map((b) => `- ${b}`));
+  out.push(...confirmLines(r));
   out.push('', 'To fix these, run `/docs-update sweep`.');
   return out.join('\n');
+}
+
+function confirmLines(r) {
+  if (!r.confirm.length) return [];
+  const n = r.confirm.reduce((a, p) => a + p.markers, 0);
+  return ['', `${n} ${n === 1 ? 'statement needs' : 'statements need'} confirmation. Check each one against the product, then remove its \`<Confirm>\` marker:`,
+    ...r.confirm.map((p) => `- \`${p.slug}\` (${p.markers})`)];
 }
 
 function files(n, other = '') {
@@ -176,6 +191,7 @@ function impactReport(r) {
     if (out.length) out.push('');
     out.push(`This change updates ${r.updated.length === 1 ? 'the docs page' : `${r.updated.length} docs pages`} for the product files it touches:`, ...r.updated.map((p) => `- \`${p.slug}\``));
   }
+  out.push(...confirmLines(r));
   if (r.unmapped.length) out.push('', `${files(r.unmapped.length, r.stale.length || r.updated.length ? 'other ' : '')} not in the source map.`);
   if (r.stale.length) {
     out.push('', r.layout === 'in-app'

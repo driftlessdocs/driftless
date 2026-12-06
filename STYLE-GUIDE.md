@@ -157,17 +157,25 @@ verified:
 ```
 
 - State the method honestly. "Read the code" is valid. Do not write "tested" if nobody ran it.
-- If something cannot be checked, add a note in the pull request.
+- If you cannot check a statement against the code, wrap it in a marker. Do not guess, and do not drop it silently:
+
+```mdx
+Exports finish in <Confirm reason="No limit found in the export code">about one minute</Confirm>.
+```
+
+- The site highlights the statement. `npm run check:drift` lists each page that still has a marker. A reviewer checks the statement, then removes the marker.
 
 ## Keeping the docs current
 
 Docs work must stay small. One product change should need one small docs change.
 
-1. When a product pull request is ready, run `/docs-update`.
-2. The skill adds one line to the product pull request: `Docs: <docs repo>#<number>`, or `Docs: not needed (<reason>)`.
-3. Merge the product pull request first. Then run `/docs-update finish <number>` to merge the docs.
-4. Each week, `.github/workflows/drift.yml` runs `npm run check:drift -- --issue`. It keeps one "Docs drift" issue up to date with the pages whose sources changed.
-5. Run `/docs-update sweep` to fix those pages and recapture images and clips.
-6. Fix small mistakes when you see them. No plan is needed.
+1. When a feature is built, run `/docs-update` in the same session, before you open the product pull request.
+   - If the docs are in the app repo, the skill commits the docs change to the feature branch. The code and the docs go in one pull request.
+   - If the docs are in their own repo, the skill opens a draft docs pull request. The product pull request gets the line `Docs: <docs repo>#<number>`.
+   - If the change needs no docs, the product pull request gets the line `Docs: not needed (<reason>)`.
+2. With a separate docs repo, merge the product pull request first. Then run `/docs-update finish <number>` to complete the docs pull request.
+3. Each week, the drift workflow runs `npm run check:drift -- --issue`. It keeps one "Docs drift" issue up to date with the pages whose sources changed.
+4. Run `/docs-update sweep` to fix those pages and recapture images and clips.
+5. Fix small mistakes when you see them. No plan is needed.
 
-These steps are advisory. A missing `Docs:` line does not block a merge.
+These steps are advisory. A missing docs change blocks a merge only if the workflow is set to require it.
