@@ -1,24 +1,75 @@
-# Weekly drift check, for docs in a SEPARATE repo. Copy this file into the DOCS repo as
-# .github/workflows/drift.yml. (For docs in a folder of the product repo, docs-check.yml runs it.)
-# It lists written pages whose product sources changed since they were verified,
+# Docs checks for docs in a SEPARATE repo. Copy this file into the DOCS repo as
+# .github/workflows/drift.yml. (For docs in a folder of the product repo, use docs-check.yml.)
+#
+# On each docs pull request it:
+# - checks the source map against the product repo, and builds the site;
+# - attaches the built site to the run as an artifact. Reviewers download it and open index.html,
+#   or serve it with any static server;
+# - lists the pages that the pull request changes and that still have a <Confirm> marker.
+# Every Monday it lists written pages whose product sources changed since they were verified,
 # and keeps one "Docs drift" issue up to date. Fix the pages with `/docs-update sweep`.
 #
 # Setup: if the product repo is private, add a PRODUCT_REPO_TOKEN secret: a fine-grained token
-# with read access to its contents. A public product repo needs no secret.
-name: Docs drift
+# with read access to its contents. A public product repo needs no secret. Pull requests from forks
+# do not get secrets, so with a private product repo the source-map step fails on them.
+name: Docs checks
 
 on:
+  pull_request:
   schedule:
     - cron: '0 9 * * 1'
   workflow_dispatch:
 
-permissions:
-  contents: read
-  issues: write
-
 jobs:
-  drift:
+  pull-request:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Read the product repo from driftless.config.ts
+        id: product
+        run: node -e "import('./driftless.config.ts').then(({default:c}) => console.log('repo=' + c.product.repo))" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ steps.product.outputs.repo }}
+          token: ${{ secrets.PRODUCT_REPO_TOKEN || github.token }}
+          path: .product
+          fetch-depth: 0
+      - name: Install the docs tooling
+        run: npm ci --no-audit --no-fund
+      - name: Check the source map
+        env:
+          PRODUCT_REPO: .product
+        run: npm run check:sources
+      - name: Build the site
+        run: npm run build
+      - name: Attach the built site
+        uses: actions/upload-artifact@v4
+        with:
+          name: docs-site-${{ github.event.pull_request.head.sha }}
+          path: dist
+          retention-days: 14
+      - name: List statements that need confirmation
+        run: |
+          pages=$(git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" -- docs/pages | xargs -r grep -l '<Confirm' || true)
+          if [ -n "$pages" ]; then
+            { echo '### Needs confirmation'; echo; echo 'Check each `<Confirm>` statement against the product, then remove the marker:'; printf -- '- `%s`\n' $pages; } >> "$GITHUB_STEP_SUMMARY"
+            for p in $pages; do echo "::warning file=$p::This page has a statement that needs confirmation."; done
+          fi
+
+  drift:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -40,5 +91,4 @@ jobs:
           PRODUCT_REPO: .product
           DOCS_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
-        # A docs repo made from the template has the scripts; one made with driftless-docs init has the package.
-        run: if [ -f scripts/check-drift.mjs ]; then node scripts/check-drift.mjs --issue; else npx driftless-docs check:drift --issue; fi
+        run: npm run check:drift -- --issue

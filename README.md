@@ -126,7 +126,7 @@ The [Open WebUI example](https://github.com/MitchStares/driftless-site/tree/main
 | Static site | Astro and MDX: tabs, sidebar, search, light and dark themes, versions, API reference pages and an optional landing page |
 | Source map | `docs/source-map.json` links each page to the product files it describes |
 | Drift checks | `npm run check:drift` per pull request (`PRODUCT_BASE`) or for the whole site, with `--json` and `--fail` |
-| PR workflow | `templates/github/docs-check.yml` (in-app) or `docs-impact.yml` (separate) comments on each pull request with the affected pages. In-app, it can require the docs change in the same pull request. |
+| PR workflow | `templates/github/docs-check.yml` (in-app) or `docs-impact.yml` (separate) comments on each pull request with the affected pages. It can require the docs change: in the same pull request in-app, or as a linked docs pull request. The docs change is built and attached to the run for review. |
 | Diagrams | Editable draw.io files, exported to SVG that follows the site theme |
 | Screenshots and clips | Defined in config, captured with Playwright, in light and dark |
 | Output for AI tools | `llms.txt`, `llms-full.txt` and a Markdown copy of every page |
@@ -158,6 +158,7 @@ Refer to [Set up your site](https://driftlessdocs.com/setup) for every setting.
 | `npm run prose -- <file>` | Check the writing style. Needs Python 3. |
 | `npm run check:sources` | Check the source map against the product repo |
 | `npm run check:drift` | List pages whose product files changed |
+| `npm run dry-run` | Replay the pull request check over the last 20 product merges, to tune the source map |
 
 ## Where things are
 

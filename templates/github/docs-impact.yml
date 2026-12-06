@@ -2,9 +2,12 @@
 # .github/workflows/docs-impact.yml. (For docs in a folder of the product repo, use docs-check.yml.)
 #
 # On each pull request it lists the Driftless docs pages that describe the files the pull request
-# changes. It writes the list to the job summary and keeps one comment on the pull request up to date.
-# It is advisory by default. It never blocks a merge unless you set FAIL_ON_IMPACT to 'true' and
-# make the check required.
+# changes, and reads the "Docs:" line in the pull request body:
+#   Docs: your-org/your-docs#12          a linked docs pull request (it must exist in DOCS_REPO)
+#   Docs: not needed (<reason>)          no docs change
+# It writes the result to the job summary and keeps one comment on the pull request up to date.
+# It is advisory by default. Set REQUIRE_DOCS to 'true' and make the check required to block a merge
+# when the pull request affects docs pages and has no linked docs pull request or "not needed" line.
 #
 # Setup:
 # 1. Set DOCS_REPO below to your docs repo (owner/name).
@@ -17,6 +20,7 @@ name: Docs impact
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
 
 permissions:
   contents: read
@@ -24,7 +28,7 @@ permissions:
 
 env:
   DOCS_REPO: your-org/your-docs   # change this
-  FAIL_ON_IMPACT: 'false'
+  REQUIRE_DOCS: 'false'           # 'true' to fail without a linked docs pull request
 
 jobs:
   impact:
@@ -59,6 +63,30 @@ jobs:
           drift --no-fetch --json > "$RUNNER_TEMP/impact.json"
           cat "$RUNNER_TEMP/impact.md" >> "$GITHUB_STEP_SUMMARY"
           echo "pages=$(node -e "console.log(require('$RUNNER_TEMP/impact.json').stale.length)")" >> "$GITHUB_OUTPUT"
+      - name: Read the Docs line
+        id: docs
+        env:
+          GH_TOKEN: ${{ secrets.DOCS_REPO_TOKEN || github.token }}
+          # Read through an environment variable, never inline, so the body cannot inject shell code.
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          line=$(printf '%s\n' "$PR_BODY" | tr -d '\r' | grep -iE '^Docs:' | head -n 1 || true)
+          status=none; note='The pull request body has no `Docs:` line.'
+          if printf '%s' "$line" | grep -qiE '^Docs:[[:space:]]*not needed'; then
+            status=not-needed; note="The pull request body says \`$line\`."
+          elif ref=$(printf '%s' "$line" | grep -oE '[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+#[0-9]+' | head -n 1) && [ -n "$ref" ]; then
+            repo=${ref%#*}; num=${ref#*#}
+            if [ "$(printf '%s' "$repo" | tr A-Z a-z)" != "$(printf '%s' "$DOCS_REPO" | tr A-Z a-z)" ]; then
+              status=missing; note="The \`Docs:\` line links $ref, which is not in $DOCS_REPO."
+            elif state=$(gh pr view "$num" -R "$repo" --json state,isDraft --jq '.state + (if .isDraft then " (draft)" else "" end)' 2>/dev/null); then
+              case "$state" in CLOSED*) status=missing; note="The linked docs pull request $ref was closed without a merge." ;;
+                *) status=linked; note="Linked docs pull request: $ref, ${state,,}." ;; esac
+            else
+              status=missing; note="The linked docs pull request $ref was not found. For a private docs repo, check DOCS_REPO_TOKEN."
+            fi
+          fi
+          echo "status=$status" >> "$GITHUB_OUTPUT"
+          { echo; echo "$note"; } | tee -a "$RUNNER_TEMP/impact.md" >> "$GITHUB_STEP_SUMMARY"
       - name: Update the pull request comment
         # Fork pull requests get a read-only token, so this step can fail there. The summary still has the result.
         continue-on-error: true
@@ -75,8 +103,9 @@ jobs:
           elif [ "${{ steps.check.outputs.pages }}" != "0" ]; then
             gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" -F body=@"$RUNNER_TEMP/body.md" > /dev/null
           fi
-      - name: Fail if pages need review
-        if: env.FAIL_ON_IMPACT == 'true' && steps.check.outputs.pages != '0'
+      - name: Require a linked docs pull request
+        if: env.REQUIRE_DOCS == 'true' && steps.check.outputs.pages != '0' && steps.docs.outputs.status != 'linked' && steps.docs.outputs.status != 'not-needed'
         run: |
-          echo "This pull request affects ${{ steps.check.outputs.pages }} docs pages. Update the docs or set FAIL_ON_IMPACT to 'false'."
+          echo "This pull request affects ${{ steps.check.outputs.pages }} docs pages and has no linked docs pull request."
+          echo "Run /docs-update, or add a line 'Docs: not needed (<reason>)' to the pull request body."
           exit 1

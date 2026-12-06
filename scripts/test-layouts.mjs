@@ -98,6 +98,13 @@ try {
   r = drift(site);
   expect('in-app: rebase with the docs commit first is stale', slugs(r.stale) === PAGE);
 
+  // Dry run: replays the impact check over the history.
+  const dry = spawnSync(process.execPath, [bin, 'dry-run', '20', '--no-fetch', '--json'], { cwd: site, env, encoding: 'utf8' });
+  const rows = dry.status === 0 ? JSON.parse(dry.stdout).rows : [];
+  const row = (s) => rows.find((x) => x.subject === s) ?? { stale: [], updated: [] };
+  expect('dry run: a code-only commit is flagged', row('Code after docs').stale.includes(PAGE));
+  expect('dry run: a squash merge with docs counts as updated', row('Google sign-in (squash)').updated.includes(PAGE) && !row('Google sign-in (squash)').stale.length);
+
   // Separate: a docs repo of its own, with verified commits.
   const product = join(tmp, 'product');
   sh('mkdir', ['-p', join(product, 'src')]);

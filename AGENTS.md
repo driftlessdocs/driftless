@@ -25,6 +25,7 @@ When a skill names a command such as `/docs-update sweep`, read it as the task "
 ## Checks
 
 - `npm run check:sources`: every page has a source-map entry, and every source file exists.
-- `npm run check:drift`: pages whose product sources changed after the last check of the page. Separate sites use the page's `verified` commit. In-app sites use the last commit that changed the page.
+- `npm run check:drift`: pages whose product sources changed after the last check of the page. Separate sites use the page's `verified` commit. In-app sites use the last commit that changed the page. It also lists pages with a `<Confirm>` marker.
+- `npm run dry-run`: what the pull request check would have said on each of the last product merges.
 - `npm run test:layouts`: both layouts end to end, in temporary git repos. Add `-- --pack` to build from the packed package too.
 - `npm run upstream:check`: upstream skill pins and the diagram palette.
