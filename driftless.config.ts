@@ -14,6 +14,7 @@ const config: DriftlessConfig = {
     // Change these to your product. They show in the header, footer and browser title.
     name: 'Driftless',
     docsTitle: 'Driftless Docs',
+    // summary: 'What the product is, and where an agent should start.', // the top of llms.txt
     // url: 'https://docs.example.com', // the deployed site, for sitemap.xml and robots.txt
     // contentSignals: { search: true, 'ai-input': true, 'ai-train': true }, // Content-Signal in robots.txt
     website: 'https://github.com/MitchStares/driftless',

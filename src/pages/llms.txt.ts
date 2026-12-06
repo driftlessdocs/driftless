@@ -8,7 +8,8 @@ export const GET: APIRoute = () => {
       .map((p) => `- [${p.title}](${href(p.slug)}.md): ${p.description}`);
     return `## ${tab.title}\n\n${lines.join('\n')}`;
   });
-  return new Response(`# ${site.docsTitle}\n\n${sections.join('\n\n')}\n`, {
+  const summary = site.summary ? `> ${site.summary.trim().replace(/\n+/g, ' ')}\n\n` : '';
+  return new Response(`# ${site.docsTitle}\n\n${summary}${sections.join('\n\n')}\n`, {
     headers: { 'content-type': 'text/plain; charset=utf-8' },
   });
 };

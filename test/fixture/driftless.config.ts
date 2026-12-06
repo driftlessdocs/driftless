@@ -9,7 +9,7 @@ const config: DriftlessConfig = {
     diagramAccent: { light: '#0f766e', dark: '#5ec4b6' },
     background: { light: '#f6f7ee', dark: '#161e28' },
   },
-  site: { name: 'Fixture', docsTitle: 'Fixture', home: 'start', landing: true, url: 'https://fixture.example', contentSignals: { 'ai-train': false } },
+  site: { name: 'Fixture', docsTitle: 'Fixture', summary: 'A test site. Start at /start.md.', home: 'start', landing: true, url: 'https://fixture.example', contentSignals: { 'ai-train': false } },
   versions: [{ id: 'latest', label: 'Latest', current: true }],
   ask: { samples: [] },
   product: { repo: 'example/fixture', path: '.', ref: 'HEAD' },

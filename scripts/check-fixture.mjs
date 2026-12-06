@@ -38,8 +38,13 @@ if (read('robots.txt') !== 'User-agent: *\nDisallow: /\n') problems.push('the si
 const sitemap = read('sitemap.xml');
 if (sitemap && (!sitemap.includes('<loc>https://fixture.example/</loc>') || !sitemap.includes('<loc>https://fixture.example/start</loc>'))) problems.push('the sitemap does not list the landing page and the docs page');
 
+// Agents find the machine-readable copies from the page head, and the summary at the top of llms.txt.
+if (landing && (!landing.includes('href="/llms.txt"') || !landing.includes('rel="sitemap"'))) problems.push('the landing page head does not link llms.txt and the sitemap');
+if (page && !page.includes('<link rel="alternate" type="text/markdown" href="/start.md"')) problems.push('the docs page head does not link its Markdown copy');
+if (!read('llms.txt').startsWith('# Fixture\n\n> A test site. Start at /start.md.\n')) problems.push('llms.txt does not start with the summary');
+
 if (problems.length) {
   console.error(`Test site: ${problems.length} problem(s)\n${problems.map((p) => `- ${p}`).join('\n')}`);
   process.exit(1);
 }
-console.log('Test site: landing page, docs page, theme settings, style isolation, robots.txt and the sitemap are correct.');
+console.log('Test site: landing page, docs page, theme settings, style isolation, robots.txt, the sitemap and the agent links are correct.');

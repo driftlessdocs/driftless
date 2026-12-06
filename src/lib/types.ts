@@ -102,6 +102,11 @@ export interface DriftlessConfig {
     /** Browser title suffix and llms.txt heading. */
     docsTitle: string;
     /**
+     * One or two sentences about the product, for agents. It is the summary at the top of llms.txt.
+     * Say where an agent should start, for example "To set up X, start at /setup.md".
+     */
+    summary?: string;
+    /**
      * Full URL of the deployed docs site, for example "https://docs.example.com". It gives
      * sitemap.xml and robots.txt their full URLs. The SITE_URL environment variable overrides it.
      */

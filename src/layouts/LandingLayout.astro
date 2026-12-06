@@ -7,6 +7,7 @@ import '../styles/tokens.css';
 import '../styles/base.css';
 import '../styles/media.css';
 import { site } from '../lib/nav';
+import AgentLinks from '../components/AgentLinks.astro';
 import { css as themeCss, fontFiles } from '../lib/theme';
 
 interface Props {
@@ -23,6 +24,7 @@ const { title = site.docsTitle, description } = Astro.props;
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <AgentLinks />
     {fontFiles[0] && <link rel="preload" href={fontFiles[0].src} as="font" type={fontFiles[0].src.endsWith('.woff') ? 'font/woff' : 'font/woff2'} crossorigin />}
     {themeCss && <style is:inline set:html={themeCss} />}
     <script is:inline>
