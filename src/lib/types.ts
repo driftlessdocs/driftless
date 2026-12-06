@@ -101,6 +101,11 @@ export interface DriftlessConfig {
     name: string;
     /** Browser title suffix and llms.txt heading. */
     docsTitle: string;
+    /**
+     * Full URL of the deployed docs site, for example "https://docs.example.com". It gives
+     * sitemap.xml and robots.txt their full URLs. The SITE_URL environment variable overrides it.
+     */
+    url?: string;
     /** Product website, linked in the footer. Leave empty to hide the link. */
     website?: string;
     /** Primary button in the header. Leave out to hide it. */

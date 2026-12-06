@@ -14,6 +14,7 @@ const config: DriftlessConfig = {
     // Change these to your product. They show in the header, footer and browser title.
     name: 'Driftless',
     docsTitle: 'Driftless Docs',
+    // url: 'https://docs.example.com', // the deployed site, for sitemap.xml and robots.txt
     website: 'https://github.com/MitchStares/driftless',
     cta: { label: 'GitHub', href: 'https://github.com/MitchStares/driftless' },
     // logo: { light: '/brand/logo-light.svg', dark: '/brand/logo-dark.svg', width: 120, height: 32 },
