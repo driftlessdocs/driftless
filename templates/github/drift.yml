@@ -59,7 +59,13 @@ jobs:
           retention-days: 14
       - name: List statements that need confirmation
         run: |
-          pages=$(git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" -- docs/pages | xargs -r grep -l '<Confirm' || true)
+          # Markers in code blocks and inline code are examples, so they do not count (\x60 is a backtick).
+          pages=$(git diff --name-only --diff-filter=d "origin/$GITHUB_BASE_REF...HEAD" -- docs/pages | node -e '
+            const fs = require("fs");
+            for (const f of fs.readFileSync(0, "utf8").split("\n").filter(Boolean)) {
+              const text = fs.readFileSync(f, "utf8").replace(/^(\x60{3}|~{3})[\s\S]*?^\1/gm, "").replace(/\x60[^\x60\n]*\x60/g, "");
+              if (/<Confirm\b/.test(text)) console.log(f);
+            }')
           if [ -n "$pages" ]; then
             { echo '### Needs confirmation'; echo; echo 'Check each `<Confirm>` statement against the product, then remove the marker:'; printf -- '- `%s`\n' $pages; } >> "$GITHUB_STEP_SUMMARY"
             for p in $pages; do echo "::warning file=$p::This page has a statement that needs confirmation."; done

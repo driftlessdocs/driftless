@@ -70,7 +70,9 @@ for (const [slug, entry] of Object.entries(map)) {
   written += 1;
   const text = readFileSync(file, 'utf8');
   const images = /<(Screenshot|Clip)\b/.test(text);
-  const markers = (text.match(/<Confirm\b/g) ?? []).length;
+  // Count markers in the page text only: code blocks and inline code can show the marker as an example.
+  const prose = text.replace(/^(```|~~~)[\s\S]*?^\1/gm, '').replace(/`[^`\n]*`/g, '');
+  const markers = (prose.match(/<Confirm\b/g) ?? []).length;
   if (markers) confirm.push({ slug, markers });
   // Read `verified` from the front matter only, so examples in the page body do not count.
   const front = text.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';

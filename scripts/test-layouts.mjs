@@ -134,6 +134,10 @@ try {
   write(docsPage, before);
   r = drift(docs);
   expect('confirm: no marker, no entry', !r.confirm.length);
+  write(docsPage, `${before}\nAn example: \`<Confirm reason="x">a</Confirm>\`.\n\n\`\`\`mdx\n<Confirm reason="x">b</Confirm>\n\`\`\`\n`);
+  r = drift(docs);
+  expect('confirm: markers in code are examples and do not count', !r.confirm.length);
+  write(docsPage, before);
 
   // Diagrams: regenerated files and stale exports fail.
   const ddir = join(docs, 'docs/diagrams');
