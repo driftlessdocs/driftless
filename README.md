@@ -130,7 +130,7 @@ The [Open WebUI example](https://github.com/MitchStares/driftless-site/tree/main
 | Diagrams | Editable draw.io files, exported to SVG that follows the site theme |
 | Screenshots and clips | Defined in config, captured with Playwright, in light and dark |
 | Output for AI tools | `llms.txt`, `llms-full.txt` and a Markdown copy of every page |
-| Search engines | `sitemap.xml` and `robots.txt`. Set `site.url` (or `SITE_URL`) to give the sitemap full URLs, and `site.contentSignals` to declare how AI tools may use the content |
+| Search engines | `sitemap.xml` and `robots.txt`. Set `site.url` (or `SITE_URL`) to give the sitemap full URLs, and `site.contentSignals` to declare how AI tools may use the content. A `public/robots.txt` or `public/sitemap.xml` of your own replaces the generated file |
 | Agent skills | `driftless-init`, `docs-update`, `docs-diagram` and `docs-capture` |
 
 ## Configuration

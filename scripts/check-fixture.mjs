@@ -33,8 +33,13 @@ if (landing && !landingCss.includes('.skip-link')) problems.push('the landing pa
 if (landing && !landingCss.includes('.diagram-canvas')) problems.push('the landing page is missing the media styles');
 if (page && !css(page).includes('.doc-col')) problems.push('docs pages no longer load the docs styles');
 
+// The site's own public/robots.txt replaces the generated one. The sitemap is still generated, with full URLs.
+if (read('robots.txt') !== 'User-agent: *\nDisallow: /\n') problems.push('the site\'s own robots.txt was not kept');
+const sitemap = read('sitemap.xml');
+if (sitemap && (!sitemap.includes('<loc>https://fixture.example/</loc>') || !sitemap.includes('<loc>https://fixture.example/start</loc>'))) problems.push('the sitemap does not list the landing page and the docs page');
+
 if (problems.length) {
   console.error(`Test site: ${problems.length} problem(s)\n${problems.map((p) => `- ${p}`).join('\n')}`);
   process.exit(1);
 }
-console.log('Test site: landing page, docs page, theme settings and style isolation are correct.');
+console.log('Test site: landing page, docs page, theme settings, style isolation, robots.txt and the sitemap are correct.');

@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
+import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { packageDir } from './scripts/lib/package-dir.mjs';
@@ -44,6 +45,18 @@ export default defineConfig({
       hooks: {
         'astro:config:setup': ({ injectRoute }) => {
           if (config.site.landing) injectRoute({ pattern: '/', entrypoint: join(framework, 'src/landing/LandingRoute.astro') });
+        },
+      },
+    },
+    {
+      // Generates /robots.txt and /sitemap.xml, unless the site has its own file in public/.
+      // The site owner's file always wins, so the framework never overrides their crawler rules.
+      name: 'driftless-crawlers',
+      hooks: {
+        'astro:config:setup': ({ injectRoute }) => {
+          for (const file of ['robots.txt', 'sitemap.xml']) {
+            if (!existsSync(join(root, 'public', file))) injectRoute({ pattern: `/${file}`, entrypoint: join(framework, 'src/routes', `${file}.ts`) });
+          }
         },
       },
     },
