@@ -135,6 +135,32 @@ try {
   r = drift(docs);
   expect('confirm: no marker, no entry', !r.confirm.length);
 
+  // Diagrams: regenerated files and stale exports fail.
+  const ddir = join(docs, 'docs/diagrams');
+  const cellXml = (cells) => `<mxfile><diagram id="p" name="Page-1"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>${cells.map(([id, label]) => `<mxCell id="${id}" value="${label}" vertex="1" parent="1"><mxGeometry width="80" height="40" as="geometry"/></mxCell>`).join('')}</root></mxGraphModel></diagram></mxfile>`;
+  const base5 = [['a', 'App'], ['b', 'API'], ['c', 'DB'], ['d', 'Queue'], ['f', 'Worker']];
+  write(join(ddir, 'flow.drawio'), cellXml(base5));
+  write(join(ddir, 'flow.svg'), '<svg>v1</svg>\n');
+  git(docs, 'add', '.');
+  git(docs, 'commit', '-qm', 'Docs site with a diagram');
+  const tryChange = (branch, cells, svg) => {
+    git(docs, 'checkout', '-q', '-B', branch, 'main');
+    write(join(ddir, 'flow.drawio'), cellXml(cells));
+    if (svg) write(join(ddir, 'flow.svg'), svg);
+    git(docs, 'commit', '-qam', 'Diagram change');
+    return spawnSync(process.execPath, [bin, 'check:diagrams', '--base', 'main'], { cwd: docs, env, encoding: 'utf8' });
+  };
+  const relabel = base5.map((c) => (c[0] === 'b' ? ['b', 'API v2'] : c));
+  let d = tryChange('d-ok', relabel, '<svg>v2</svg>\n');
+  expect('diagrams: an in-place edit with a new export passes', d.status === 0);
+  d = tryChange('d-stale', relabel, null);
+  expect('diagrams: a .drawio change without a new export fails', d.status === 1 && d.stdout.includes('did not'));
+  d = tryChange('d-regen', base5.map(([id, l]) => [`n-${id}`, l]), '<svg>v2</svg>\n');
+  expect('diagrams: a regenerated file fails', d.status === 1 && d.stdout.includes('regenerated'));
+  d = tryChange('d-remote', relabel, '<svg><style>@import url(https://fonts.example.com/x.css);</style></svg>\n');
+  expect('diagrams: an export that loads from another host fails', d.status === 1 && d.stdout.includes('another host'));
+  git(docs, 'checkout', '-q', 'main');
+
   // Optional: the packed package, installed and built in the in-app site.
   if (process.argv.includes('--pack')) {
     const tgz = sh('npm', ['pack', '--silent', '--pack-destination', tmp], pkg).split('\n').pop();

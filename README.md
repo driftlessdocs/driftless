@@ -158,6 +158,7 @@ Refer to [Set up your site](https://driftlessdocs.com/setup) for every setting.
 | `npm run prose -- <file>` | Check the writing style. Needs Python 3. |
 | `npm run check:sources` | Check the source map against the product repo |
 | `npm run check:drift` | List pages whose product files changed |
+| `npm run check:diagrams -- --base <ref>` | Check the changed diagrams: not regenerated, and exported again |
 
 ## Where things are
 

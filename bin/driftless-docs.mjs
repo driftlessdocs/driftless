@@ -6,7 +6,7 @@
 //                                  Without an install: npx github:MitchStares/driftless init docs-site
 //   The package installs from GitHub release tags (github:MitchStares/driftless#semver:^0.1.0).
 //   driftless-docs dev | build | preview | check
-//   driftless-docs check:sources | check:drift [flags] | diagrams | screenshots | clips | prose <files>
+//   driftless-docs check:sources | check:drift [flags] | check:diagrams --base <ref> | diagrams | screenshots | clips | prose <files>
 import { execFileSync, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { basename, join, relative, resolve } from 'node:path';
@@ -33,6 +33,7 @@ const commands = {
   clips: () => script('capture.mjs', ['--clips', ...args]),
   'check:sources': () => script('check-source-map.mjs', args),
   'check:drift': () => script('check-drift.mjs', args),
+  'check:diagrams': () => script('check-diagrams.mjs', args),
   prose: () => spawnSync('python3', ['-I', join(pkg, 'vendor/ste80-humanizer/ste_check.py'), ...args], { stdio: 'inherit' }).status ?? 1,
 };
 
@@ -81,7 +82,7 @@ function init(target) {
   }
   writeFileSync(join(dir, 'driftless.config.ts'), conf);
   const name = basename(dir).toLowerCase().replace(/[^a-z0-9-]/g, '-');
-  const scripts = Object.fromEntries(['dev', 'build', 'preview', 'diagrams', 'screenshots', 'clips', 'prose', 'check:sources', 'check:drift'].map((c) => [c, `driftless-docs ${c}`]));
+  const scripts = Object.fromEntries(['dev', 'build', 'preview', 'diagrams', 'screenshots', 'clips', 'prose', 'check:sources', 'check:drift', 'check:diagrams'].map((c) => [c, `driftless-docs ${c}`]));
   writeFileSync(join(dir, 'package.json'), `${JSON.stringify({ name, private: true, type: 'module', scripts, dependencies: { 'driftless-docs': `github:MitchStares/driftless#semver:^${version}` } }, null, 2)}\n`);
   writeFileSync(join(dir, 'tsconfig.json'), `${JSON.stringify({
     extends: 'astro/tsconfigs/strict',

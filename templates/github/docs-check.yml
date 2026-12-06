@@ -8,6 +8,7 @@
 # - builds the docs site when the pull request touches docs, and attaches the built site to the run
 #   as an artifact. Reviewers download it and open index.html, or serve it with any static server;
 # - lists pages that still have a <Confirm> marker: a statement that the agent could not tie to code;
+# - fails if a changed diagram looks regenerated, or its SVG export is out of date;
 # - fails when REQUIRE_DOCS is 'true' and a page needs an update, unless the pull request body has a
 #   line "Docs: not needed (<reason>)". It also fails then while a <Confirm> marker remains.
 #   Make the check required in branch protection to enforce it.
@@ -85,6 +86,9 @@ jobs:
           name: docs-site-${{ github.event.pull_request.head.sha }}
           path: ${{ env.SITE_DIR }}/dist
           retention-days: 14
+      - name: Check the changed diagrams
+        shell: bash # with pipefail, so a failed check fails the step through tee
+        run: npx driftless-docs check:diagrams --base "origin/$GITHUB_BASE_REF" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Require confirmed statements
         if: env.REQUIRE_DOCS == 'true' && steps.check.outputs.confirm != '0'
         run: |

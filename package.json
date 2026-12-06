@@ -65,6 +65,7 @@
     "upstream:sync": "node scripts/upstream-sync.mjs --update",
     "check:sources": "node scripts/check-source-map.mjs",
     "check:drift": "node scripts/check-drift.mjs",
+    "check:diagrams": "node scripts/check-diagrams.mjs",
     "test:site": "DRIFTLESS_ROOT=test/fixture npm run build && node scripts/check-fixture.mjs",
     "test:layouts": "node scripts/test-layouts.mjs"
   },

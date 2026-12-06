@@ -5,7 +5,8 @@
 # - checks the source map against the product repo, and builds the site;
 # - attaches the built site to the run as an artifact. Reviewers download it and open index.html,
 #   or serve it with any static server;
-# - lists the pages that the pull request changes and that still have a <Confirm> marker.
+# - lists the pages that the pull request changes and that still have a <Confirm> marker;
+# - fails if a changed diagram looks regenerated, or its SVG export is out of date.
 # Every Monday it lists written pages whose product sources changed since they were verified,
 # and keeps one "Docs drift" issue up to date. Fix the pages with `/docs-update sweep`.
 #
@@ -63,6 +64,9 @@ jobs:
             { echo '### Needs confirmation'; echo; echo 'Check each `<Confirm>` statement against the product, then remove the marker:'; printf -- '- `%s`\n' $pages; } >> "$GITHUB_STEP_SUMMARY"
             for p in $pages; do echo "::warning file=$p::This page has a statement that needs confirmation."; done
           fi
+      - name: Check the changed diagrams
+        shell: bash # with pipefail, so a failed check fails the step through tee
+        run: npm run -s check:diagrams -- --base "origin/$GITHUB_BASE_REF" | tee -a "$GITHUB_STEP_SUMMARY"
 
   drift:
     if: github.event_name != 'pull_request'

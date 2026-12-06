@@ -32,6 +32,7 @@ A Driftless site loads nothing from other hosts. So always use drawio-design's `
 8. Add it to the page with alt text that states what it shows:
    `<Diagram name="<name>" alt="..." caption="..." />`
 9. Add `diagram: <name>` to the page's `visuals` in `docs/source-map.json`.
+10. Run `npm run check:diagrams -- --base <base branch>`. It fails if the file looks regenerated, or if the `.svg` was not exported again. Fix the cause.
 
 ## Brand the diagrams
 
