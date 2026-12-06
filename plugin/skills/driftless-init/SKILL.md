@@ -80,6 +80,6 @@ Tell the user:
 - How to install the checks:
   - In-app: copy `node_modules/driftless-docs/templates/github/docs-check.yml` to the app's `.github/workflows/`, and set `SITE_DIR`. It checks each pull request, attaches the built site, and runs the weekly drift check.
   - Separate: copy `docs-impact.yml` from the same folder to the app repo, and `drift.yml` to the docs repo. `drift.yml` builds each docs pull request and attaches the built site. A private product repo needs `PRODUCT_REPO_TOKEN`, and a private docs repo needs `DOCS_REPO_TOKEN`.
-  - Both checks are advisory at first. Before the user sets `REQUIRE_DOCS` to `'true'`, run `npm run dry-run` and show them which past merges it would flag. Narrow or widen the source map until the result looks right.
+  - Both checks are advisory at first. Set `REQUIRE_DOCS` to `'true'` only after a few pull requests show that the source map flags the right pages.
 - How to deploy: the site is static files in `dist/`. On any host, set the build command to `npm run build`, the output folder to `dist`, and the root directory to the site folder.
 - That `/docs-update` keeps the docs current. In-app, the agent runs it before it opens each feature pull request, so the docs change goes in the same pull request.

@@ -158,7 +158,6 @@ Refer to [Set up your site](https://driftlessdocs.com/setup) for every setting.
 | `npm run prose -- <file>` | Check the writing style. Needs Python 3. |
 | `npm run check:sources` | Check the source map against the product repo |
 | `npm run check:drift` | List pages whose product files changed |
-| `npm run dry-run` | Replay the pull request check over the last 20 product merges, to tune the source map |
 
 ## Where things are
 
