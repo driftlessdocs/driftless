@@ -34,7 +34,10 @@ export const pages = flatten(tabs);
 /** Every page in docs/nav.ts, including internal tabs that this build leaves out. */
 export const allPages = flatten(allTabs);
 
-export const href = (slug: string) => `/${slug}`;
+/** A page's URL. It ends in "/" because each page builds to <slug>/index.html, which every static host serves at that URL. */
+export const href = (slug: string) => `/${slug}/`;
+/** The page as Markdown, built by [...slug].md.ts. */
+export const mdHref = (slug: string) => `/${slug}.md`;
 export const firstPage = (tab: NavTab) => pages.find((p) => p.tab.id === tab.id)!;
 /** The first docs page. */
 export const docsHomeHref = href(site.home);

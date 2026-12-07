@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { packageDir } from './scripts/lib/package-dir.mjs';
+import { pageLinks } from './scripts/lib/page-links.mjs';
 
 // Driftless sends no telemetry. Astro's CLI does by default, so turn it off for every command.
 // Also turn off the dev server's check for new Astro versions on npm. Refer to PRIVACY.md.
@@ -31,12 +32,14 @@ export default defineConfig({
   // Each site keeps its own content cache, so two sites can run at the same time.
   cacheDir: root === resolve(framework) ? join(framework, 'node_modules/.astro') : join(root, '.astro'),
   outDir: join(root, 'dist'),
+  // Pages build to <slug>/index.html, which every static host serves. Page URLs end in "/" (see href in
+  // src/lib/nav.ts). 'ignore' keeps /drift working in the dev server too.
   trailingSlash: 'ignore',
   build: { format: 'directory' },
   devToolbar: { enabled: false },
   prefetch: { prefetchAll: true, defaultStrategy: 'hover' },
   // "/" is the site's landing page when it has one (site.landing), or a redirect to the first docs page.
-  redirects: config.site.landing ? {} : { '/': `/${config.site.home}` },
+  redirects: config.site.landing ? {} : { '/': `/${config.site.home}/` },
   integrations: [
     mdx(),
     {
@@ -47,6 +50,12 @@ export default defineConfig({
           if (config.site.landing) injectRoute({ pattern: '/', entrypoint: join(framework, 'src/landing/LandingRoute.astro') });
         },
       },
+    },
+    {
+      // After the build, links between pages get their trailing "/", so a click goes straight to the page.
+      // It works on the built HTML, so it covers Markdown links, components and the landing page alike.
+      name: 'driftless-page-links',
+      hooks: { 'astro:build:done': ({ dir }) => pageLinks(fileURLToPath(dir)) },
     },
     {
       // Generates /robots.txt and /sitemap.xml, unless the site has its own file in public/.

@@ -1,9 +1,13 @@
 ---
-// Links in the page head that tell agents where the machine-readable copies are:
-// the page as Markdown, llms.txt, llms-full.txt and, when the site URL is set, the sitemap.
+// Links in the page head: the canonical URL, and where the machine-readable copies are for agents:
+// the page as Markdown, llms.txt, llms-full.txt and the sitemap. The canonical URL and the sitemap
+// need the site URL (SITE_URL or site.url). The canonical URL always ends in "/", like the sitemap.
 interface Props { markdown?: string }
 const { markdown } = Astro.props;
+const path = Astro.url.pathname.endsWith('/') ? Astro.url.pathname : `${Astro.url.pathname}/`;
+const canonical = Astro.site ? new URL(path, Astro.site).href : undefined;
 ---
+{canonical && <link rel="canonical" href={canonical} />}
 {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
 <link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt" />
 <link rel="alternate" type="text/plain" href="/llms-full.txt" title="llms-full.txt" />

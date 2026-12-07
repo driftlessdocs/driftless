@@ -11,7 +11,7 @@ import SearchDialog from '../components/SearchDialog.astro';
 import Icon from '../components/Icon.astro';
 import AgentLinks from '../components/AgentLinks.astro';
 import SiteLogo from '../components/SiteLogo.astro';
-import { firstPage, href, pages, site, tabs, type FlatPage } from '../lib/nav';
+import { firstPage, href, mdHref, pages, site, tabs, type FlatPage } from '../lib/nav';
 import { css as themeCss, fontFiles } from '../lib/theme';
 
 interface Props {
@@ -38,7 +38,7 @@ const eyebrow = page.section ?? page.group;
     <title>{`${title} | ${site.docsTitle}`}</title>
     <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <AgentLinks markdown={`${href(page.slug)}.md`} />
+    <AgentLinks markdown={mdHref(page.slug)} />
     {fontFiles[0] && <link rel="preload" href={fontFiles[0].src} as="font" type={fontFiles[0].src.endsWith('.woff') ? 'font/woff' : 'font/woff2'} crossorigin />}
     {themeCss && <style is:inline set:html={themeCss} />}
     <script is:inline>
@@ -68,7 +68,7 @@ const eyebrow = page.section ?? page.group;
                   <button class="split-more" type="button" aria-expanded="false" aria-haspopup="true" aria-label="More page actions"><Icon name="chevron-down" size={14} /></button>
                   <div class="menu-panel menu-right" data-menu-panel hidden>
                     <button class="menu-item" type="button" data-copy-page><Icon name="copy" size={15} /><span class="menu-copy"><strong>Copy page</strong><small>Copy as Markdown</small></span></button>
-                    <a class="menu-item" href={`${href(page.slug)}.md`}><Icon name="file-text" size={15} /><span class="menu-copy"><strong>View as Markdown</strong><small>Open the plain text</small></span></a>
+                    <a class="menu-item" href={mdHref(page.slug)}><Icon name="file-text" size={15} /><span class="menu-copy"><strong>View as Markdown</strong><small>Open the plain text</small></span></a>
                     <button class="menu-item" type="button" data-ask-page={title}><Icon name="sparkles" size={15} /><span class="menu-copy"><strong>Ask about this page</strong><small>Open Ask</small></span></button>
                   </div>
                 </div>
