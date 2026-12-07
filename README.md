@@ -8,7 +8,7 @@
 </p>
 
 <p align="center">
-  Open-source docs that stay in step with your code.<br>
+  Open-source docs that keep up with your code.<br>
   Your coding agent updates pages, diagrams and screenshots from each pull request. You review and merge.
 </p>
 

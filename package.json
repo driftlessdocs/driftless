@@ -1,7 +1,7 @@
 {
   "name": "driftless-docs",
   "version": "0.1.0",
-  "description": "Docs that stay in step with your product. A static docs site with agent skills that update pages from pull requests, draw diagrams and capture screenshots.",
+  "description": "Docs that keep up with your code. A static docs site with agent skills that update pages from pull requests, draw diagrams and capture screenshots.",
   "license": "MIT",
   "type": "module",
   "homepage": "https://driftlessdocs.com",

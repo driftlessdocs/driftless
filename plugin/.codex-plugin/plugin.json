@@ -12,7 +12,7 @@
   "skills": "./skills/",
   "interface": {
     "displayName": "Driftless",
-    "shortDescription": "Docs that stay in step with your product",
+    "shortDescription": "Docs that keep up with your code",
     "longDescription": "Set up a Driftless docs site for an app, keep its pages in step with pull requests, draw editable draw.io diagrams, and capture screenshots and clips.",
     "developerName": "Mitchell Stares",
     "category": "Developer Tools",
