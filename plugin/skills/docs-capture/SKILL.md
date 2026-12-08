@@ -38,19 +38,39 @@ A full-screen clip makes small clicks and typing hard to see. Add `zoom: true` t
 - Do not use zoom when the change covers the whole screen, such as a page change or a large drag. Do not use it for one click with no follow-up. Use a screenshot for that.
 - Zoom needs `ffmpeg`. Without it, the clip records without zoom and the script shows a warning.
 
-Options: `zoom: { scale, padding, cursor }`.
+Options: `zoom: { scale, padding, cursor, color, timing }`.
 
 | Option | Default | Effect |
 |---|---|---|
 | `scale` | `1.8` | The closest zoom. Use `1.4` if the reader must see the area around the control. |
 | `padding` | `120` | Space around the element in view, in CSS pixels. A large element gets less zoom. |
 | `cursor` | `true` | Set `false` to leave out the pointer and the click ring. |
+| `color` | `theme.accent` | Colour of the pointer and the click ring. A string, or `{ light, dark }`. |
+| `timing` | see below | Camera timing in seconds: `{ lead, move, hold, out }`. |
+
+The pointer and the click ring use the site's brand colour. The script takes `theme.accent` from `driftless.config.ts` for each theme. If the site has no accent, it uses the default accent. Set `color` only if the clip needs a different colour from the site.
+
+### Change the speed
+
+The user can ask for a slower or a faster camera in their own words. Change `timing` to match, then record the clip again.
+
+| Timing | Default | Request | Change |
+|---|---|---|---|
+| `lead` | `1` | "The zoom in is too sudden." | Increase it, for example to `1.4`. |
+| `move` | `0.8` | "The pans are too fast." | Increase it, and make the pauses between steps longer. |
+| `hold` | `1.2` | "It zooms out too soon." | Increase it, for example to `1.8`. |
+| `out` | `1` | "The zoom out is too fast." | Increase it, for example to `1.4`. |
+
+For "slower overall", multiply all four values by about 1.5. For "faster", multiply them by about 0.7. A pan cannot be slower than the pause between two actions. If a pan is still too fast, make the `page.waitForTimeout` before that action longer.
+
+### Write steps for zoom
 
 The camera reacts only to real clicks and key presses in the page. So:
 
-- Put each click and each burst of typing in its own step, with a pause of 300 to 600 ms between steps. Actions close together become one shot that pans from control to control. An action after a longer pause starts a new shot from the full frame.
+- Put each click and each burst of typing in its own step. Put a pause of 500 to 900 ms between steps.
+- If the next control is already in view, the camera stays still. An example is an item in a menu that just opened. Otherwise, actions close together become one shot that pans from control to control. An action after a longer pause starts a new shot from the full frame.
 - Wait for the result after the last action, for example with `waitFor` and a 2 second pause. The camera moves out during this time, so the reader sees the result in the full frame.
-- Watch both themes. Check that the camera does not stay on an empty area after the page layout changes. If it does, add a short pause before the action that changes the layout.
+- Watch both themes. Check that the camera does not stay on an empty area after the page layout changes. If it does, make `hold` shorter for that clip.
 
 ## Recapture after a product change
 

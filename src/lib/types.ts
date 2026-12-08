@@ -73,6 +73,22 @@ export interface ClipZoom {
   padding?: number;
   /** Draw the pointer and the click ring. Defaults to true. */
   cursor?: boolean;
+  /** Colour of the pointer and the click ring. Defaults to theme.accent, then the default accent. */
+  color?: string | ThemeColour;
+  /**
+   * Camera timing in seconds. Larger values make the camera slower and calmer.
+   * The camera can pan only as slowly as the pause between two actions allows.
+   */
+  timing?: {
+    /** Time to move in before the first action of a shot. Defaults to 1. */
+    lead?: number;
+    /** Longest time to pan from one control to the next. Defaults to 0.8. */
+    move?: number;
+    /** Time to stay on the last control before moving out. Defaults to 1.2. */
+    hold?: number;
+    /** Time to move back out to the full frame. Defaults to 1. */
+    out?: number;
+  };
 }
 
 /** A self-hosted font file in public/, for theme.fonts. */

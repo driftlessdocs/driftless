@@ -7,9 +7,12 @@
 // 3. After the recording, ffmpeg decodes the frames. Each frame is cropped to the camera's view,
 //    scaled to the viewport size, given a pointer, and encoded again.
 import { spawn } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 
 const FPS = 25;
-const TIMING = { lead: 0.8, move: 0.6, hold: 0.7, out: 0.8, typingGap: 0.6, glide: 0.6, ring: 0.45 };
+// Seconds. A clip's zoom.timing overrides lead, move, hold and out.
+export const DEFAULT_TIMING = { lead: 1, move: 0.8, hold: 1.2, out: 1 };
+const FIXED = { typingGap: 0.6, glide: 0.6, ring: 0.45 };
 
 // Runs in the page before the app's own scripts. Reports through the binding that capture.mjs exposes.
 export const ZOOM_BINDING = '__driftlessZoomEvent';
@@ -22,16 +25,53 @@ export const zoomInitScript = `(() => {
     return { x: r.left, y: r.top, w: r.width, h: r.height };
   };
   const control = (el) => el.closest?.('button, a, input, textarea, select, label, summary, [role], [contenteditable=""], [contenteditable="true"], [tabindex]') ?? el;
+  // After each action, watch the control for 1.5 s. If it moves or leaves the page, the layout
+  // changed, and the camera should not stay on the old place.
+  let watch = 0;
+  const follow = (el, start) => {
+    const id = ++watch;
+    const t0 = now();
+    const tick = () => {
+      if (id !== watch || now() - t0 > 1500) return;
+      const b = box(el);
+      if (!el.isConnected || Math.abs(b.x - start.x) > 40 || Math.abs(b.y - start.y) > 40) {
+        report({ type: 'moved', t: now() });
+        return;
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
   addEventListener('pointerdown', (e) => {
     if (!(e.target instanceof Element)) return;
-    report({ type: 'click', t: now(), x: e.clientX, y: e.clientY, box: box(control(e.target)) });
+    const el = control(e.target);
+    const b = box(el);
+    report({ type: 'click', t: now(), x: e.clientX, y: e.clientY, box: b });
+    follow(el, b);
   }, true);
   addEventListener('keydown', (e) => {
     const el = document.activeElement;
     if (!el || el === document.body) return;
-    report({ type: 'key', t: now(), box: box(control(el)) });
+    const target = control(el);
+    const b = box(target);
+    report({ type: 'key', t: now(), box: b });
+    follow(target, b);
   }, true);
 })();`;
+
+// The pointer and click ring take the brand colour for the theme: zoom.color, then theme.accent,
+// then the default accent in src/styles/tokens.css (the first --accent is light, the second dark).
+export function zoomColor(zoom, config, theme) {
+  const pick = (c) => (typeof c === 'string' ? c : c?.[theme]);
+  let color = pick(zoom.color) ?? pick(config.theme?.accent);
+  if (!color) {
+    const tokens = readFileSync(new URL('../../src/styles/tokens.css', import.meta.url), 'utf8');
+    const found = [...tokens.matchAll(/--accent:\s*([^;]+);/g)].map((m) => m[1].trim());
+    color = (theme === 'dark' ? found[1] : found[0]) ?? '#3b5bdb';
+  }
+  // The colour goes into an SVG attribute, so keep only characters a CSS colour uses.
+  return color.replace(/[^#\w\s(),.%-]/g, '');
+}
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const ease = (p) => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
@@ -44,8 +84,13 @@ export function toActions(events, startMs) {
     const t = (e.t - startMs) / 1000;
     if (t < 0) continue;
     const last = actions.at(-1);
-    if (e.type === 'key' && last?.type === 'type' && t - last.end <= TIMING.typingGap) {
+    if (e.type === 'moved') {
+      if (last && last.moved === undefined && t >= last.end) last.moved = t;
+      continue;
+    }
+    if (e.type === 'key' && last?.type === 'type' && t - last.end <= FIXED.typingGap) {
       last.end = t;
+      delete last.moved;
       continue;
     }
     if (e.type === 'key') actions.push({ type: 'type', t, end: t, box: e.box });
@@ -68,27 +113,41 @@ function fit(view, width, height) {
   return { cx: clamp(view.cx, hw, width - hw), cy: clamp(view.cy, hh, height - hh), s: view.s };
 }
 
+// True if the box, with a small margin, is already inside the view.
+function inView(box, view, width, height) {
+  const hw = width / view.s / 2;
+  const hh = height / view.s / 2;
+  const m = 16;
+  return box.x - m >= view.cx - hw && box.x + box.w + m <= view.cx + hw && box.y - m >= view.cy - hh && box.y + box.h + m <= view.cy + hh;
+}
+
 // Returns camera(t) → { cx, cy, s }: the centre of the view in CSS pixels, and the zoom.
 export function cameraPath(actions, opts) {
   const { width, height } = opts;
+  const T = { ...DEFAULT_TIMING, ...opts.timing };
   const full = { cx: width / 2, cy: height / 2, s: 1 };
   const keys = [{ t: 0, v: full }];
   const push = (t, v) => keys.push({ t: Math.max(t, keys.at(-1).t), v });
   let current = full;
   let lastEnd = -Infinity;
   actions.forEach((a, i) => {
-    const view = fit(frameFor(a.box, opts), width, height);
-    // A new shot starts from the full frame. An action soon after the last one pans from there.
-    const zoomedOut = current === full;
-    push(zoomedOut ? a.t - TIMING.lead : Math.max(lastEnd, a.t - TIMING.move), current);
-    push(a.t, view);
+    // If the control is already in view, such as an item in a menu that just opened, the camera stays still.
+    const stay = current !== full && inView(a.box, current, width, height);
+    const view = stay ? current : fit(frameFor(a.box, opts), width, height);
+    if (!stay) {
+      // A new shot starts from the full frame. An action soon after the last one pans from there.
+      push(current === full ? a.t - T.lead : Math.max(lastEnd, a.t - T.move), current);
+      push(a.t, view);
+    }
     push(a.end, view);
     current = view;
     lastEnd = a.end;
     const next = actions[i + 1];
-    const backOut = a.end + TIMING.hold + TIMING.out;
-    if (!next || next.t - TIMING.lead >= backOut) {
-      push(a.end + TIMING.hold, view);
+    // If the layout changed after the action, move out at once instead of holding on the old place.
+    const hold = a.moved >= a.end ? Math.min(T.hold, a.moved - a.end) : T.hold;
+    const backOut = a.end + hold + T.out;
+    if (!next || next.t - T.lead >= backOut) {
+      push(a.end + hold, view);
       push(backOut, full);
       current = full;
     }
@@ -116,7 +175,7 @@ export function pointerPath(actions, { width, height }) {
     for (const c of clicks) {
       const to = { x: c.x, y: c.y };
       if (t < c.t) {
-        const start = Math.max(fromT, c.t - TIMING.glide);
+        const start = Math.max(fromT, c.t - FIXED.glide);
         const p = ease(clamp((t - start) / (c.t - start || 1), 0, 1));
         return { x: from.x + (to.x - from.x) * p, y: from.y + (to.y - from.y) * p, ring: null };
       }
@@ -124,13 +183,13 @@ export function pointerPath(actions, { width, height }) {
       fromT = c.t;
     }
     const since = t - fromT;
-    return { ...from, ring: clicks.length && since <= TIMING.ring ? since / TIMING.ring : null };
+    return { ...from, ring: clicks.length && since <= FIXED.ring ? since / FIXED.ring : null };
   };
 }
 
 // The pointer and click ring, drawn on the output frame. Plain SVG, so no image files are needed.
 // It is a small square around the pointer, placed with top and left, because a full-frame SVG is slow to draw.
-function overlay(pos, view, { width, height }) {
+function overlay(pos, view, { width, height }, colors) {
   const k = Math.sqrt(view.s);
   const x = (pos.x - (view.cx - width / view.s / 2)) * view.s;
   const y = (pos.y - (view.cy - height / view.s / 2)) * view.s;
@@ -142,9 +201,9 @@ function overlay(pos, view, { width, height }) {
   let ring = '';
   if (pos.ring !== null) {
     const r = (8 + 26 * pos.ring) * k;
-    ring = `<circle cx="${px}" cy="${py}" r="${r}" fill="none" stroke="#0F766E" stroke-width="3" opacity="${0.7 * (1 - pos.ring)}"/>`;
+    ring = `<circle cx="${px}" cy="${py}" r="${r}" fill="none" stroke="${colors.ring}" stroke-width="3" opacity="${0.7 * (1 - pos.ring)}"/>`;
   }
-  const arrow = `<path transform="translate(${px} ${py}) scale(${(22 * k) / 24})" d="M1 1 L1 19 L6 14.5 L9.5 22 L13 20.5 L9.5 13 L16 13 Z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`;
+  const arrow = `<path transform="translate(${px} ${py}) scale(${(22 * k) / 24})" d="M1 1 L1 19 L6 14.5 L9.5 22 L13 20.5 L9.5 13 L16 13 Z" fill="${colors.pointer}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/>`;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${2 * half}" height="${2 * half}">${ring}${arrow}</svg>`;
   return { input: Buffer.from(svg), left, top };
 }
@@ -161,9 +220,10 @@ const run = (cmd, args, stdio) => {
 };
 
 // Crops, scales and re-encodes the raw recording. `source` is the recorded size, twice the viewport.
-export async function renderZoomed({ sharp, raw, trim, out, viewport, source, actions, options }) {
+export async function renderZoomed({ sharp, raw, trim, out, viewport, source, actions, options, color }) {
+  const colors = { ring: color, pointer: color };
   const { width, height } = viewport;
-  const opts = { width, height, scale: options.scale ?? 1.8, padding: options.padding ?? 120 };
+  const opts = { width, height, scale: options.scale ?? 1.8, padding: options.padding ?? 120, timing: options.timing };
   const camera = cameraPath(actions, opts);
   const pointer = options.cursor === false ? null : pointerPath(actions, opts);
   const ratio = source.width / width;
@@ -184,7 +244,7 @@ export async function renderZoomed({ sharp, raw, trim, out, viewport, source, ac
     let img = sharp(frame, { raw: { width: source.width, height: source.height, channels: 4 } })
       .extract({ left, top, width: w, height: h })
       .resize(width, height, { kernel: 'lanczos3' });
-    if (pointer) img = img.composite([overlay(pointer(t), view, opts)]);
+    if (pointer) img = img.composite([overlay(pointer(t), view, opts, colors)]);
     return img.ensureAlpha().raw().toBuffer();
   };
 

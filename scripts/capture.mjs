@@ -15,7 +15,7 @@ import { mkdirSync, mkdtempSync, renameSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { at, config } from './lib/site.mjs';
-import { renderZoomed, toActions, ZOOM_BINDING, zoomInitScript } from './lib/zoom.mjs';
+import { renderZoomed, toActions, ZOOM_BINDING, zoomColor, zoomInitScript } from './lib/zoom.mjs';
 
 // Playwright and sharp are large, so the package does not install them. Add them to the site folder once.
 const load = (name) => import(name).catch(() => {
@@ -108,7 +108,7 @@ for (const theme of capture.themes) {
     const raw = await video.path();
     const webm = join(out, `${clip.name}-${theme}.webm`);
     if (zoom) {
-      await renderZoomed({ sharp, raw, trim, out: webm, viewport: capture.viewport, source, actions: toActions(events, started + trim * 1000), options: zoom });
+      await renderZoomed({ sharp, raw, trim, out: webm, viewport: capture.viewport, source, actions: toActions(events, started + trim * 1000), options: zoom, color: zoomColor(zoom, config, theme) });
     } else if (hasFfmpeg) {
       execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-ss', String(trim), '-i', raw, '-an', '-c:v', 'libvpx-vp9', '-b:v', '0', '-crf', '36', webm]);
     } else {
