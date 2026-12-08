@@ -23,7 +23,7 @@
 <p align="center">
   <a href="https://driftlessdocs.com"><b>Docs</b></a> ·
   <a href="https://driftlessdocs.com/agents"><b>For coding agents</b></a> ·
-  <a href="https://github.com/MitchStares/driftless-site/tree/main/examples/open-webui"><b>Example site</b></a> ·
+  <a href="https://openwebui.driftlessdocs.com/"><b>Example site</b></a> ·
   <a href="PRIVACY.md"><b>Privacy</b></a>
 </p>
 
@@ -108,14 +108,14 @@ No install. `AGENTS.md` tells the agent which skill file in `plugin/skills` to r
 
 ## See it working
 
-<a href="https://github.com/MitchStares/driftless-site/tree/main/examples/open-webui">
+<a href="https://openwebui.driftlessdocs.com/">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/readme/example-intro-dark.webp">
     <img alt="A Driftless docs site: the introduction page of the Open WebUI example, with a product screenshot." src=".github/readme/example-intro-light.webp" width="100%">
   </picture>
 </a>
 
-The [Open WebUI example](https://github.com/MitchStares/driftless-site/tree/main/examples/open-webui) has 21 pages, 3 diagrams, 13 screenshots and 1 clip. A script and seeded demo data make every image. It is unofficial and not affiliated with Open WebUI.
+The [Open WebUI example](https://openwebui.driftlessdocs.com/) has 21 pages, 3 diagrams, 13 screenshots and 1 clip. A script and seeded demo data make every image. It is unofficial and not affiliated with Open WebUI.
 
 [driftlessdocs.com](https://driftlessdocs.com) is built with Driftless too, and drift-checks itself against this repo.
 
