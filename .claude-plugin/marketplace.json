@@ -19,8 +19,8 @@
     },
     {
       "name": "ste80-humanizer",
-      "source": { "source": "github", "repo": "Dodaios/ste80-humanizer", "ref": "main", "sha": "dc94757522792c4af70371a81a01465a6079ec28" },
-      "description": "Plain-English rewriting with the ASD-STE100 method. Upstream: Dodaios/ste80-humanizer. Driftless installs it for page writing.",
+      "source": { "source": "github", "repo": "driftlessdocs/ste80-humanizer", "ref": "v4.1.0", "sha": "007926d970d61c565864a33c08c58482f21ae67f" },
+      "description": "Plain-English rewriting with the ASD-STE100 method. Upstream: driftlessdocs/ste80-humanizer, a copy of Dodaios's original. Driftless installs it for page writing.",
       "category": "writing",
       "license": "MIT"
     }

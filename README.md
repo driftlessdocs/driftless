@@ -81,7 +81,7 @@ The site folder holds only your config, pages, diagrams and media. The framework
 /plugin install driftless@driftless
 ```
 
-This also installs [drawio-design](https://github.com/MitchStares/drawio-design) and [ste80-humanizer](https://github.com/Dodaios/ste80-humanizer).
+This also installs [drawio-design](https://github.com/MitchStares/drawio-design) and [ste80-humanizer](https://github.com/driftlessdocs/ste80-humanizer).
 </details>
 
 <details>
@@ -220,7 +220,7 @@ Bug reports, ideas and pull requests are welcome. Open an issue first for a larg
 ## Acknowledgements
 
 - [drawio-design](https://github.com/MitchStares/drawio-design) draws the diagrams. It is a port of [diagram-design](https://github.com/cathrynlavery/diagram-design) by Cathryn Lavery.
-- [ste80-humanizer](https://github.com/Dodaios/ste80-humanizer) by Dodaios checks the writing. Its pattern catalogue is adapted from [humanizer](https://github.com/blader/humanizer) by Siqi Chen.
+- [ste80-humanizer](https://github.com/driftlessdocs/ste80-humanizer) by Dodaios checks the writing. The original repo is no longer online, so Driftless keeps a copy. Its pattern catalogue is adapted from [humanizer](https://github.com/blader/humanizer) by Siqi Chen.
 - Built on [Astro](https://astro.build), with [Lucide](https://lucide.dev) icons and optional [Geist](https://vercel.com/font) fonts.
 
 Third-party licences are in [NOTICE.md](NOTICE.md).
