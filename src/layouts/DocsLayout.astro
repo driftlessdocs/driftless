@@ -12,6 +12,7 @@ import Icon from '../components/Icon.astro';
 import AgentLinks from '../components/AgentLinks.astro';
 import SiteLogo from '../components/SiteLogo.astro';
 import { firstPage, href, mdHref, pages, site, tabs, type FlatPage } from '../lib/nav';
+import { editHref } from '../lib/edit';
 import { css as themeCss, fontFiles } from '../lib/theme';
 
 interface Props {
@@ -29,6 +30,7 @@ const index = pages.findIndex((p) => p.slug === page.slug);
 const prev = pages[index - 1];
 const next = pages[index + 1];
 const eyebrow = page.section ?? page.group;
+const edit = editHref(page.slug);
 ---
 <!doctype html>
 <html lang="en">
@@ -78,6 +80,8 @@ const eyebrow = page.section ?? page.group;
             </header>
             <div class="prose"><slot /></div>
           </article>
+
+          {edit && <p class="doc-edit"><a href={edit}><Icon name="pencil" size={14} />Edit this page</a></p>}
 
           <nav class="pager" aria-label="Previous and next page">
             {prev ? <a href={href(prev.slug)}><small><Icon name="arrow-left" size={13} />Previous</small><strong>{prev.title}</strong></a> : <span></span>}

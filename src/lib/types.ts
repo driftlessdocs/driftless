@@ -150,8 +150,20 @@ export interface DriftlessConfig {
     /** Git ref that the docs follow, for example "origin/main" or a release tag. Override with PRODUCT_REF. */
     ref: string;
   };
-  /** GitHub "owner/name" of this docs repo, for the drift issue. */
+  /** GitHub "owner/name" of this docs repo, for the drift issue and the "Edit this page" link. */
   docsRepo: string;
+  /**
+   * "Edit this page" link at the end of each page. It opens the page's .mdx file in GitHub's web editor.
+   * It is on by default. Set false to hide it.
+   */
+  editLink?: false | {
+    /** GitHub "owner/name" of the repo that holds the pages. Default: docsRepo. */
+    repo?: string;
+    /** Branch to edit. Default: "main". */
+    branch?: string;
+    /** Path of the site folder inside that repo, such as "docs-site". Default: found with git at build time. Use "" for the repo root. */
+    path?: string;
+  };
   capture: {
     /** URL of a running copy of the product. Override with APP_URL. */
     appUrl: string;

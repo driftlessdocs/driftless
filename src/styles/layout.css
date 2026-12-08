@@ -91,6 +91,10 @@ h1 { margin: 0; font-size: 36px; font-weight: 600; line-height: 42px; letter-spa
 .split-main { border-radius: var(--radius-sm) 0 0 var(--radius-sm); white-space: nowrap; }
 .split .split-more { padding: 0 7px; border-left: 0; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
 
+.doc-edit { margin: 40px 0 0; font-size: 13px; line-height: 20px; }
+.doc-edit a { display: inline-flex; align-items: center; gap: 6px; color: var(--text-3); }
+.doc-edit a:hover { color: var(--primary); }
+.doc-edit + .pager { margin-top: 16px; }
 .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 56px; }
 .pager a { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--radius); transition: border-color var(--fast) var(--ease); }
 .pager a:hover { border-color: var(--primary); }

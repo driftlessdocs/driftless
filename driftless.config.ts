@@ -46,6 +46,8 @@ const config: DriftlessConfig = {
     ref: 'origin/main',
   },
   docsRepo: 'your-org/your-docs',
+  // "Edit this page" opens each page in GitHub's editor, in docsRepo on branch main.
+  // Change it with editLink: { repo, branch, path }, or hide it with editLink: false.
 
   capture: {
     appUrl: 'http://127.0.0.1:3000',

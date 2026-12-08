@@ -55,7 +55,7 @@ Keep the first version small: about 8 to 20 pages. Pages can be added later.
 
 After the user agrees:
 
-1. `driftless.config.ts`: set `site`, `product` (repo, local path, ref), `docsRepo`, and `capture.views` and `capture.clips` for the screens you chose. In-app, `product.path` is already set, and `docsRepo` is the app repo.
+1. `driftless.config.ts`: set `site`, `product` (repo, local path, ref), `docsRepo`, and `capture.views` and `capture.clips` for the screens you chose. In-app, `product.path` is already set, and `docsRepo` is the app repo. Each page has an "Edit this page" link to its file on GitHub, in `docsRepo` on branch `main`. If the default branch has another name, set `editLink: { branch }`. If the user does not want the link, set `editLink: false`.
 2. `docs/nav.ts`: replace the example tabs.
 3. `docs/source-map.json`: one entry per page, with `type`, `sources` and `visuals`.
 4. Delete example pages in `docs/pages` that are no longer in the nav.

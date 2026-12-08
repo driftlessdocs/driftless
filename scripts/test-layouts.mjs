@@ -7,7 +7,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const pkg = fileURLToPath(new URL('..', import.meta.url));
@@ -177,6 +177,7 @@ try {
     expect('package: the in-app site builds from the packed package', build.status === 0 && /Complete!/.test(build.stdout));
     const html = build.status === 0 ? readFileSync(join(site, 'dist', PAGE, 'index.html'), 'utf8') : '';
     expect('package: a <Confirm> marker renders highlighted', /<mark class="confirm"[^>]*title="Needs confirmation: test"/.test(html));
+    expect('package: "Edit this page" links to the page inside the site folder', html.includes(`/edit/main/${relative(app, site)}/docs/pages/${PAGE}.mdx"`));
     if (build.status !== 0) console.error(build.stdout.slice(-2000), build.stderr.slice(-2000));
   }
 } finally {
