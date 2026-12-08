@@ -8,7 +8,7 @@ const read = (f) => (existsSync(`${dist}/${f}`) ? readFileSync(`${dist}/${f}`, '
 
 const landing = read('index.html');
 if (landing && !landing.includes('data-fixture-landing')) problems.push('"/" is not the landing page');
-if (landing && !landing.includes('href="/start"')) problems.push('the landing page does not link to the first docs page');
+if (landing && !landing.includes('href="/start/"')) problems.push('the landing page does not link to the first docs page');
 if (landing && !landing.includes('html:root{') ) problems.push('the landing page has no theme CSS');
 if (landing && !landing.includes('--bg:#f6f7ee')) problems.push('theme.background is not applied');
 if (landing && !landing.includes("html[data-theme='dark']{--bg:#161e28")) problems.push('the dark theme values are missing');
@@ -36,7 +36,7 @@ if (page && !css(page).includes('.doc-col')) problems.push('docs pages no longer
 // The site's own public/robots.txt replaces the generated one. The sitemap is still generated, with full URLs.
 if (read('robots.txt') !== 'User-agent: *\nDisallow: /\n') problems.push('the site\'s own robots.txt was not kept');
 const sitemap = read('sitemap.xml');
-if (sitemap && (!sitemap.includes('<loc>https://fixture.example/</loc>') || !sitemap.includes('<loc>https://fixture.example/start</loc>'))) problems.push('the sitemap does not list the landing page and the docs page');
+if (sitemap && (!sitemap.includes('<loc>https://fixture.example/</loc>') || !sitemap.includes('<loc>https://fixture.example/start/</loc>'))) problems.push('the sitemap does not list the landing page and the docs page');
 
 // Agents find the machine-readable copies from the page head, and the summary at the top of llms.txt.
 if (landing && (!landing.includes('href="/llms.txt"') || !landing.includes('rel="sitemap"'))) problems.push('the landing page head does not link llms.txt and the sitemap');
