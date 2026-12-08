@@ -49,6 +49,8 @@ export interface CaptureView {
   path: string;
   /** Capture only this element instead of the whole viewport. */
   selector?: string;
+  /** With `selector`: also keep this much of the screen around the element, in CSS pixels. */
+  padding?: number;
   /** Steps to run after the page loads and before the capture. `page` is a Playwright page. */
   prepare?: (page: any) => Promise<void>;
 }

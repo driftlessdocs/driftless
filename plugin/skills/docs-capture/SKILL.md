@@ -15,11 +15,28 @@ Images must be repeatable, so every capture is defined in `driftless.config.ts` 
 
 ## Add a screenshot
 
-1. Add a view to `capture.views`: `{ name, path }`. Add `selector` to capture one element, such as a dialog. Add `prepare: async (page) => { ... }` for clicks that must happen first.
+1. Add a view to `capture.views`: `{ name, path }`. Add `selector` to capture one part, such as a menu or a dialog, and `padding` to keep some of the screen around it. Add `prepare: async (page) => { ... }` for clicks that must happen first.
 2. If the app keeps its theme or demo mode in storage, set it in `capture.init`. If it needs a sign-in, do it once in `capture.setup` (it runs in Node) and pass the session to `init`. If the app has no demo data, write a seed script, and a mock server for any paid API it calls. The [Open WebUI example](https://github.com/MitchStares/driftless-site/tree/main/examples/open-webui) has both.
 3. Run `npm run screenshots -- <name>`. It writes `public/product/<name>-light.webp` and `-dark.webp`.
 4. Look at both images. Check that the control the page talks about is in view.
 5. Add it to the page: `<Screenshot name="<name>" alt="..." />`. Add `screenshot: <name>` to the page's `visuals` in the source map.
+
+### Focus on one part of the product
+
+If a section is about one part of the product, show that part, not the whole screen. Examples are a menu, a dialog, a settings panel and a toolbar. In a full-screen image, a small menu is hard to find and hard to read.
+
+- Use a full-screen view for the page that introduces a screen, or when the reader must find the part on the screen.
+- Use a focused view when the text names one control or panel, and the reader already knows the screen.
+- Use both if a page needs them: one full-screen view near the top, and focused views in the sections below.
+
+To make a focused view:
+
+1. Open the part in `prepare`, for example click the button that opens the menu, then wait 300 to 500 ms.
+2. Set `selector` to the part. Prefer a stable `id` or `role`. A Playwright selector also works, for example `#model-list >> xpath=../..` for the parent of the parent.
+3. Add `padding: 60` to 100. The image then keeps that much of the screen around the part, in CSS pixels. The reader sees where the part is, such as the button that opened a menu. Without `padding`, the image is cut tight to the element. Use that only for a part that makes sense alone, such as a dialog.
+4. Give each focused view its own name, such as `model-menu`. Write alt text that names the part and its state.
+
+The area stays inside the viewport. If the part is near the edge, the padding on that side is smaller.
 
 ## Add a clip
 

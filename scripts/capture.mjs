@@ -57,6 +57,18 @@ const open = async (page, path) => {
 };
 const launchOptions = process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {};
 const browser = await chromium.launch(launchOptions);
+// A view with a selector shows one part of the screen. With padding, it keeps that much of the screen
+// around the element, so the reader sees where the part is. The area stays inside the viewport.
+const focused = async (page, view) => {
+  const element = page.locator(view.selector).first();
+  if (!view.padding) return element.screenshot();
+  await element.scrollIntoViewIfNeeded();
+  const b = await element.boundingBox();
+  const { width, height } = capture.viewport;
+  const x = Math.max(0, b.x - view.padding);
+  const y = Math.max(0, b.y - view.padding);
+  return page.screenshot({ clip: { x, y, width: Math.min(width, b.x + b.width + view.padding) - x, height: Math.min(height, b.y + b.height + view.padding) - y } });
+};
 // Playwright records video at 1x even with deviceScaleFactor 2. A browser that renders at 2x records at 2x.
 let sharpBrowser;
 const zoomBrowser = async () => (sharpBrowser ??= await chromium.launch({ ...launchOptions, args: ['--force-device-scale-factor=2'] }));
@@ -74,7 +86,7 @@ for (const theme of capture.themes) {
       await open(page, view.path);
       if (view.prepare) await view.prepare(page);
       await page.waitForTimeout(600);
-      const image = view.selector ? await page.locator(view.selector).first().screenshot() : await page.screenshot();
+      const image = view.selector ? await focused(page, view) : await page.screenshot();
       await sharp(image).webp({ quality: 82 }).toFile(join(out, `${view.name}-${theme}.webp`));
       console.log(`${view.name}-${theme}.webp`);
     }
