@@ -30,6 +30,28 @@ Use a clip only for a flow that a still image cannot show, such as a drag, an an
 3. Watch both clips. Re-record if a step is too fast or the clip shows loading states.
 4. Add it to the page: `<Clip name="<name>" alt="..." />`. Add `clip: <name>` to the page's `visuals`.
 
+## Zoom a clip
+
+A full-screen clip makes small clicks and typing hard to see. Add `zoom: true` to a clip, and the camera moves in on each click and each burst of typing. It follows the action, then moves back out. The clip also shows a pointer, and a ring at each click. The steps do not change.
+
+- Use zoom when the clip clicks small controls, opens a menu or types into a field. It helps most when the result shows elsewhere on the screen.
+- Do not use zoom when the change covers the whole screen, such as a page change or a large drag. Do not use it for one click with no follow-up. Use a screenshot for that.
+- Zoom needs `ffmpeg`. Without it, the clip records without zoom and the script shows a warning.
+
+Options: `zoom: { scale, padding, cursor }`.
+
+| Option | Default | Effect |
+|---|---|---|
+| `scale` | `1.8` | The closest zoom. Use `1.4` if the reader must see the area around the control. |
+| `padding` | `120` | Space around the element in view, in CSS pixels. A large element gets less zoom. |
+| `cursor` | `true` | Set `false` to leave out the pointer and the click ring. |
+
+The camera reacts only to real clicks and key presses in the page. So:
+
+- Put each click and each burst of typing in its own step, with a pause of 300 to 600 ms between steps. Actions close together become one shot that pans from control to control. An action after a longer pause starts a new shot from the full frame.
+- Wait for the result after the last action, for example with `waitFor` and a 2 second pause. The camera moves out during this time, so the reader sees the result in the full frame.
+- Watch both themes. Check that the camera does not stay on an empty area after the page layout changes. If it does, add a short pause before the action that changes the layout.
+
 ## Recapture after a product change
 
 Run `npm run screenshots` and `npm run clips` against the product at `product.ref`. Compare the new images with the old ones before you commit. List changed images in the docs pull request.

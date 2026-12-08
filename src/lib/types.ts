@@ -59,6 +59,20 @@ export interface CaptureClip {
   path: string;
   /** The steps to record. Keep a clip under 10 seconds. */
   steps: (page: any) => Promise<void>;
+  /**
+   * Move in on each click and each burst of typing, follow the action, then move back out.
+   * It also draws a pointer and a ring at each click. Needs ffmpeg. Off by default.
+   */
+  zoom?: boolean | ClipZoom;
+}
+
+export interface ClipZoom {
+  /** The closest zoom, as a multiple of the full frame. Defaults to 1.8. */
+  scale?: number;
+  /** Space around the element in view, in CSS pixels. Defaults to 120. A large element gets less zoom. */
+  padding?: number;
+  /** Draw the pointer and the click ring. Defaults to true. */
+  cursor?: boolean;
 }
 
 /** A self-hosted font file in public/, for theme.fonts. */
