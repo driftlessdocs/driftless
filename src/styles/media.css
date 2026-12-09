@@ -4,7 +4,7 @@
 .figure figcaption { margin-top: 8px; color: var(--text-3); font-size: 13px; line-height: 20px; text-align: center; }
 .diagram-canvas { overflow-x: auto; padding: 16px; border: 1px solid var(--border); border-radius: var(--radius); }
 .diagram-canvas svg { display: block; width: 100%; max-width: 640px; margin: 0 auto; height: auto; }
-@media (max-width: 640px) { .diagram-canvas svg { min-width: 520px; } }
+@media (max-width: 640px) { .diagram-canvas { padding: 8px; } }
 .diagram-canvas text { font-family: var(--font); }
 .diagram-canvas .d-mono text, .diagram-canvas text.d-mono { font-family: var(--mono); }
 .shot-frame { overflow: hidden; background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius); }
