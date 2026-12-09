@@ -4,7 +4,7 @@ This repo is a Driftless docs site: Astro and MDX, built to static files. These 
 
 - Settings: `driftless.config.ts`. Structure: `docs/nav.ts`. Content: `docs/pages/<slug>.mdx`.
 - Framework code is in `src/`, `scripts/` and `bin/`. Change it only for framework work, not for content. This repo is also the `driftless-docs` package, which sites install from its GitHub release tags.
-- A site can live in this repo, in a folder of an app repo (in-app), or in a repo of its own (separate). `npx github:MitchStares/driftless init <folder>` creates one, and the tools detect the layout from git.
+- A site can live in this repo, in a folder of an app repo (in-app), or in a repo of its own (separate). `npx github:driftlessdocs/driftless init <folder>` creates one, and the tools detect the layout from git.
 - Follow `STYLE-GUIDE.md` for every page. Write with the `ste80-humanizer` skill and run `npm run prose -- <file>`.
 - A new page needs a nav entry, a source-map entry and an `.mdx` file. A content file with no nav entry stops the build.
 - Run `npm run build` before you report that a change is complete.

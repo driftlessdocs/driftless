@@ -7,7 +7,7 @@
   "homepage": "https://driftlessdocs.com",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/MitchStares/driftless.git"
+    "url": "git+https://github.com/driftlessdocs/driftless.git"
   },
   "keywords": [
     "docs",

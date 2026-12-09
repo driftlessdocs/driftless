@@ -19,8 +19,8 @@ A Driftless site is a folder with `driftless.config.ts`. It can live in one of t
 Create the site folder with the `driftless-docs` package, which installs from the Driftless GitHub repo. It detects the layout from git, so the command is the same for both:
 
 ```bash
-npx github:MitchStares/driftless init docs-site      # in-app: run in the app repo
-npx github:MitchStares/driftless init ../my-app-docs # separate: then run git init in the new folder
+npx github:driftlessdocs/driftless init docs-site      # in-app: run in the app repo
+npx github:driftlessdocs/driftless init ../my-app-docs # separate: then run git init in the new folder
 ```
 
 In-app, `init` sets `product.path` to the repo root and writes `.driftless.json` at the repo root, so other agents find the docs. Then run `npm install` in the site folder.

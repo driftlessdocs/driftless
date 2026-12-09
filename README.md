@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/MitchStares/driftless/actions/workflows/ci.yml"><img alt="Build" src="https://github.com/MitchStares/driftless/actions/workflows/ci.yml/badge.svg"></a>
+  <a href="https://github.com/driftlessdocs/driftless/actions/workflows/ci.yml"><img alt="Build" src="https://github.com/driftlessdocs/driftless/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-0f766e"></a>
   <img alt="Node.js 24 or later" src="https://img.shields.io/badge/node-%E2%89%A524-0f766e">
   <a href="https://driftlessdocs.com/skills"><img alt="Works with Claude Code and Codex" src="https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex-0f766e"></a>
@@ -59,13 +59,13 @@ In-app keeps docs and code in one pull request. Choose it unless another team ow
 
 ```bash
 # In-app: a docs-site folder in your app repo
-cd my-app && npx github:MitchStares/driftless init docs-site
+cd my-app && npx github:driftlessdocs/driftless init docs-site
 cd docs-site && npm install && npm run dev
 ```
 
 ```bash
 # Separate: a docs repo of its own, from this template
-gh repo create my-docs --template MitchStares/driftless --private --clone
+gh repo create my-docs --template driftlessdocs/driftless --private --clone
 cd my-docs && npm install && npm run dev
 ```
 
@@ -77,7 +77,7 @@ The site folder holds only your config, pages, diagrams and media. The framework
 <summary><b>Claude Code</b></summary>
 
 ```text
-/plugin marketplace add MitchStares/driftless
+/plugin marketplace add driftlessdocs/driftless
 /plugin install driftless@driftless
 ```
 
@@ -88,7 +88,7 @@ This also installs [drawio-design](https://github.com/MitchStares/drawio-design)
 <summary><b>Codex</b></summary>
 
 ```bash
-codex plugin marketplace add MitchStares/driftless
+codex plugin marketplace add driftlessdocs/driftless
 codex plugin add driftless@driftless
 codex plugin marketplace add MitchStares/drawio-design
 codex plugin add drawio-design@mitchstares-skills

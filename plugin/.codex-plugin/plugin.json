@@ -6,7 +6,7 @@
     "name": "Mitchell Stares",
     "url": "https://github.com/MitchStares"
   },
-  "homepage": "https://github.com/MitchStares/driftless",
+  "homepage": "https://github.com/driftlessdocs/driftless",
   "license": "MIT",
   "keywords": ["docs", "documentation", "astro", "drift", "screenshots", "diagrams"],
   "skills": "./skills/",
@@ -16,6 +16,6 @@
     "longDescription": "Set up a Driftless docs site for an app, keep its pages in step with pull requests, draw editable draw.io diagrams, and capture screenshots and clips.",
     "developerName": "Mitchell Stares",
     "category": "Developer Tools",
-    "websiteURL": "https://github.com/MitchStares/driftless"
+    "websiteURL": "https://github.com/driftlessdocs/driftless"
   }
 }

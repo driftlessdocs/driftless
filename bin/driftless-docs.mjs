@@ -3,8 +3,8 @@
 // It builds that folder with the framework in this package, so the site folder holds only content.
 //
 //   driftless-docs init [folder]   create a site folder (in-app or a separate repo, detected from git)
-//                                  Without an install: npx github:MitchStares/driftless init docs-site
-//   The package installs from GitHub release tags (github:MitchStares/driftless#semver:^0.1.0).
+//                                  Without an install: npx github:driftlessdocs/driftless init docs-site
+//   The package installs from GitHub release tags (github:driftlessdocs/driftless#semver:^0.1.0).
 //   driftless-docs dev | build | preview | check
 //   driftless-docs check:sources | check:drift [flags] | check:diagrams --base <ref> | diagrams | screenshots | clips | prose <files>
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -45,7 +45,7 @@ if (!commands[cmd]) {
 if (cmd !== 'init') {
   process.env.DRIFTLESS_ROOT = resolve(process.env.DRIFTLESS_ROOT ?? '.');
   if (!existsSync(join(process.env.DRIFTLESS_ROOT, 'driftless.config.ts'))) {
-    console.error(`No driftless.config.ts in ${process.env.DRIFTLESS_ROOT}. Run this in a site folder, or create one with: npx github:MitchStares/driftless init docs-site`);
+    console.error(`No driftless.config.ts in ${process.env.DRIFTLESS_ROOT}. Run this in a site folder, or create one with: npx github:driftlessdocs/driftless init docs-site`);
     process.exit(1);
   }
 }
@@ -83,7 +83,7 @@ function init(target) {
   writeFileSync(join(dir, 'driftless.config.ts'), conf);
   const name = basename(dir).toLowerCase().replace(/[^a-z0-9-]/g, '-');
   const scripts = Object.fromEntries(['dev', 'build', 'preview', 'diagrams', 'screenshots', 'clips', 'prose', 'check:sources', 'check:drift', 'check:diagrams'].map((c) => [c, `driftless-docs ${c}`]));
-  writeFileSync(join(dir, 'package.json'), `${JSON.stringify({ name, private: true, type: 'module', scripts, dependencies: { 'driftless-docs': `github:MitchStares/driftless#semver:^${version}` } }, null, 2)}\n`);
+  writeFileSync(join(dir, 'package.json'), `${JSON.stringify({ name, private: true, type: 'module', scripts, dependencies: { 'driftless-docs': `github:driftlessdocs/driftless#semver:^${version}` } }, null, 2)}\n`);
   writeFileSync(join(dir, 'tsconfig.json'), `${JSON.stringify({
     extends: 'astro/tsconfigs/strict',
     include: ['**/*'],

@@ -17,8 +17,8 @@ const config: DriftlessConfig = {
     // summary: 'What the product is, and where an agent should start.', // the top of llms.txt
     // url: 'https://docs.example.com', // the deployed site, for sitemap.xml and robots.txt
     // contentSignals: { search: true, 'ai-input': true, 'ai-train': true }, // Content-Signal in robots.txt
-    website: 'https://github.com/MitchStares/driftless',
-    cta: { label: 'GitHub', href: 'https://github.com/MitchStares/driftless' },
+    website: 'https://github.com/driftlessdocs/driftless',
+    cta: { label: 'GitHub', href: 'https://github.com/driftlessdocs/driftless' },
     // logo: { light: '/brand/logo-light.svg', dark: '/brand/logo-dark.svg', width: 120, height: 32 },
     home: 'introduction',
     copyright: 'Driftless contributors',

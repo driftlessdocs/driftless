@@ -6,7 +6,7 @@
     "name": "Mitchell Stares",
     "url": "https://github.com/MitchStares"
   },
-  "homepage": "https://github.com/MitchStares/driftless",
+  "homepage": "https://github.com/driftlessdocs/driftless",
   "license": "MIT",
   "dependencies": [
     "drawio-design",
