@@ -10,3 +10,4 @@ test/fixture/dist
 test/fixture/public/fonts
 test/fixture/.astro
 __pycache__
+.claude/launch.json
