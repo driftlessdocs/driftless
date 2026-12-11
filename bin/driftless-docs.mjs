@@ -8,8 +8,8 @@
 //   driftless-docs dev | build | preview | check
 //   driftless-docs check:sources | check:drift [flags] | check:diagrams --base <ref> | diagrams | screenshots | clips | prose <files>
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { basename, join, relative, resolve } from 'node:path';
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, writeFileSync } from 'node:fs';
+import { basename, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { packageDir } from '../scripts/lib/package-dir.mjs';
 
@@ -34,7 +34,7 @@ const commands = {
   'check:sources': () => script('check-source-map.mjs', args),
   'check:drift': () => script('check-drift.mjs', args),
   'check:diagrams': () => script('check-diagrams.mjs', args),
-  prose: () => spawnSync('python3', ['-I', join(pkg, 'vendor/ste80-humanizer/ste_check.py'), ...args], { stdio: 'inherit' }).status ?? 1,
+  prose: () => prose(),
 };
 
 if (!commands[cmd]) {
@@ -51,11 +51,24 @@ if (cmd !== 'init') {
 }
 process.exit(commands[cmd]());
 
+// Runs the prose checker with the first Python 3 that works. On Windows, "python3" is often the Microsoft Store
+// stub, which exits with an error, so the command tries "python" and the "py -3" launcher too.
+function prose() {
+  const candidates = [['python3'], ['python'], ['py', '-3']];
+  const python = candidates.find(([cmd, ...a]) => spawnSync(cmd, [...a, '-c', 'import sys; sys.exit(sys.version_info[0] != 3)'], { stdio: 'ignore' }).status === 0);
+  if (!python) {
+    console.error('The prose check needs Python 3. Install it, then make sure python3, python or py -3 runs it.');
+    return 1;
+  }
+  const [cmd, ...a] = python;
+  return spawnSync(cmd, [...a, '-I', join(pkg, 'vendor/ste80-humanizer/ste_check.py'), ...args], { stdio: 'inherit' }).status ?? 1;
+}
+
 // Creates a site folder from the starter pages in this package.
 // In a git repo that is not the new folder itself, the site is in-app: product.path points at the repo root,
 // and .driftless.json at the repo root points back at the site folder. Otherwise it is a separate docs repo.
 function init(target) {
-  const dir = resolve(target);
+  let dir = resolve(target);
   if (existsSync(join(dir, 'driftless.config.ts'))) {
     console.error(`${dir} already has a Driftless site.`);
     return 1;
@@ -65,11 +78,16 @@ function init(target) {
     return 1;
   }
   mkdirSync(dir, { recursive: true });
+  // The real path, so it compares with git's: on Windows a path can hold short 8.3 names (C:\Users\ABCDEF~1).
+  dir = realpathSync.native(dir);
   let top = null;
   try {
-    top = execFileSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    top = realpathSync.native(execFileSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim());
   } catch { /* not in a git repo */ }
-  const inApp = Boolean(top) && resolve(top) !== dir;
+  const inApp = Boolean(top) && top !== dir;
+  // Paths written into the config and .driftless.json use "/", so they read the same on every platform.
+  // A "\\" in the config's string literal would also be an escape character.
+  const posix = (p) => p.split(sep).join('/');
 
   cpSync(join(pkg, 'templates/site/AGENTS.md'), join(dir, 'AGENTS.md'));
   for (const item of ['docs', 'public', 'STYLE-GUIDE.md']) {
@@ -77,8 +95,8 @@ function init(target) {
   }
   let conf = readFileSync(join(pkg, 'driftless.config.ts'), 'utf8').replace("from './src/lib/types'", "from 'driftless-docs/types'");
   if (inApp) {
-    conf = conf.replace(/(product:\s*\{[\s\S]*?path:\s*)'[^']*'/, `$1'${relative(dir, top) || '.'}'`);
-    writeFileSync(join(top, '.driftless.json'), `${JSON.stringify({ docsPath: relative(top, dir) }, null, 2)}\n`);
+    conf = conf.replace(/(product:\s*\{[\s\S]*?path:\s*)'[^']*'/, `$1'${posix(relative(dir, top)) || '.'}'`);
+    writeFileSync(join(top, '.driftless.json'), `${JSON.stringify({ docsPath: posix(relative(top, dir)) }, null, 2)}\n`);
   }
   writeFileSync(join(dir, 'driftless.config.ts'), conf);
   const name = basename(dir).toLowerCase().replace(/[^a-z0-9-]/g, '-');

@@ -1,10 +1,12 @@
 // Finds the site that a script works on. A site is a folder with driftless.config.ts, docs/ and public/.
 // The driftless-docs command sets DRIFTLESS_ROOT to the site folder. Without it, the site is the current folder.
 import { execFileSync } from 'node:child_process';
-import { join, relative, resolve } from 'node:path';
+import { realpathSync } from 'node:fs';
+import { join, relative, resolve, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-export const root = resolve(process.env.DRIFTLESS_ROOT ?? '.');
+// The real path, so it compares with git's: on Windows a path can hold short 8.3 names (C:\Users\ABCDEF~1).
+export const root = realpathSync.native(resolve(process.env.DRIFTLESS_ROOT ?? '.'));
 export const at = (...parts) => join(root, ...parts);
 export const config = (await import(pathToFileURL(at('driftless.config.ts')).href)).default;
 export const loadTabs = async () => (await import(pathToFileURL(at('docs/nav.ts')).href)).tabs;
@@ -14,7 +16,7 @@ export const productRepo = resolve(root, process.env.PRODUCT_REPO ?? config.prod
 
 const toplevel = (dir) => {
   try {
-    return execFileSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+    return realpathSync.native(execFileSync('git', ['-C', dir, 'rev-parse', '--show-toplevel'], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim());
   } catch {
     return null;
   }
@@ -27,4 +29,6 @@ const productTop = toplevel(productRepo);
 export const layout = siteTop && productTop && siteTop === productTop ? 'in-app' : 'separate';
 
 // In-app only: the site folder's path inside the repo, such as "docs-site/". Empty at the repo root.
-export const sitePrefix = layout === 'in-app' && relative(productTop, root) ? `${relative(productTop, root)}/` : '';
+// It uses "/", as git paths do, on every platform.
+const siteDir = layout === 'in-app' ? relative(productTop, root).split(sep).join('/') : '';
+export const sitePrefix = siteDir ? `${siteDir}/` : '';
