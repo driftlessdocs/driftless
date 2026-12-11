@@ -69,7 +69,7 @@ gh repo create my-docs --template driftlessdocs/driftless --private --clone
 cd my-docs && npm install && npm run dev
 ```
 
-The site folder holds only your config, pages, diagrams and media. The framework comes from the `driftless-docs` package, installed from this repo's release tags, so `npm update driftless-docs` upgrades it.
+A site that `init` creates holds only your config, pages, diagrams and media. The framework comes from the `driftless-docs` package, installed from this repo's release tags, so `npm update driftless-docs` upgrades it. A repo made from the template has its own copy of the framework.
 
 **2. Install the skills in your agent.**
 
@@ -185,7 +185,6 @@ Any static host works: Cloudflare, Netlify, Vercel, Azure Static Web Apps, or Gi
 - The drift check compares file paths. A changed file means that a page *can* be out of date. It does not prove that the page is wrong.
 - The pull request workflow is in beta.
 - Diagram export needs the draw.io desktop app. Clips need `ffmpeg`. The prose checker needs Python 3.
-- The docs and the product live in separate repos. One repo for both is not supported yet.
 
 ## FAQ
 
@@ -210,7 +209,7 @@ No. Driftless is static files and scripts that you run and host yourself.
 <details>
 <summary><b>How do I get framework updates?</b></summary>
 
-For now, compare your copy with this repo and take the changes you want. An npm package for updates is on the roadmap.
+If `init` created your site, run `npm update driftless-docs`. The package installs from this repo's release tags. If you made your repo from the template, compare it with this repo and take the changes you want.
 </details>
 
 ## Contributing
