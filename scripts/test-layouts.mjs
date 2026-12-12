@@ -115,7 +115,7 @@ try {
   expect('separate: layout detected', r.layout === 'separate');
   expect('separate: a page with no verified commit is unverified', r.unverified.includes(PAGE));
   const sha = git(product, 'rev-parse', '--short', 'HEAD');
-  write(page.replace(site, docs), readFileSync(page.replace(site, docs), 'utf8').replace(/^---\n/, `---\nverified:\n  commit: ${sha}\n  method: test\n`));
+  write(page.replace(site, docs), readFileSync(page.replace(site, docs), 'utf8').replace(/^---\r?\n/, `---\nverified:\n  commit: ${sha}\n  method: test\n`));
   r = drift(docs);
   expect('separate: verified at the current commit is current', !slugs(r.stale).includes(PAGE) && !r.unverified.includes(PAGE));
   write(join(product, 'src/auth.ts'), 'export const provider = "google";\n');

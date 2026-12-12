@@ -34,7 +34,8 @@ if (landing && !landingCss.includes('.diagram-canvas')) problems.push('the landi
 if (page && !css(page).includes('.doc-col')) problems.push('docs pages no longer load the docs styles');
 
 // The site's own public/robots.txt replaces the generated one. The sitemap is still generated, with full URLs.
-if (read('robots.txt') !== 'User-agent: *\nDisallow: /\n') problems.push('the site\'s own robots.txt was not kept');
+// Compare without CR: a Windows checkout with core.autocrlf gives the fixture file CRLF line endings.
+if (read('robots.txt').replace(/\r\n/g, '\n') !== 'User-agent: *\nDisallow: /\n') problems.push('the site\'s own robots.txt was not kept');
 const sitemap = read('sitemap.xml');
 if (sitemap && (!sitemap.includes('<loc>https://fixture.example/</loc>') || !sitemap.includes('<loc>https://fixture.example/start/</loc>'))) problems.push('the sitemap does not list the landing page and the docs page');
 
