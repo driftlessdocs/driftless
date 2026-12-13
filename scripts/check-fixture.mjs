@@ -33,6 +33,12 @@ if (landing && !landingCss.includes('.skip-link')) problems.push('the landing pa
 if (landing && !landingCss.includes('.diagram-canvas')) problems.push('the landing page is missing the media styles');
 if (page && !css(page).includes('.doc-col')) problems.push('docs pages no longer load the docs styles');
 
+// Click to enlarge: both layouts carry the lightbox dialog and its button template. npm run test:lightbox tests the behaviour.
+for (const [name, html] of [['landing page', landing], ['docs page', page]]) {
+  if (html && !(html.includes('id="lightbox"') && html.includes('id="lightbox-trigger"'))) problems.push(`the ${name} has no lightbox`);
+}
+if (landing && !css(landing).includes('.lightbox')) problems.push('the landing page is missing the lightbox styles');
+
 // The site's own public/robots.txt replaces the generated one. The sitemap is still generated, with full URLs.
 // Compare without CR: a Windows checkout with core.autocrlf gives the fixture file CRLF line endings.
 if (read('robots.txt').replace(/\r\n/g, '\n') !== 'User-agent: *\nDisallow: /\n') problems.push('the site\'s own robots.txt was not kept');
@@ -48,4 +54,4 @@ if (problems.length) {
   console.error(`Test site: ${problems.length} problem(s)\n${problems.map((p) => `- ${p}`).join('\n')}`);
   process.exit(1);
 }
-console.log('Test site: landing page, docs page, theme settings, style isolation, robots.txt, the sitemap and the agent links are correct.');
+console.log('Test site: landing page, docs page, theme settings, style isolation, lightbox, robots.txt, the sitemap and the agent links are correct.');

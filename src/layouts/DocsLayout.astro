@@ -8,6 +8,7 @@ import Header from '../components/Header.astro';
 import Sidebar from '../components/Sidebar.astro';
 import AskPanel from '../components/AskPanel.astro';
 import SearchDialog from '../components/SearchDialog.astro';
+import Lightbox from '../components/Lightbox.astro';
 import Icon from '../components/Icon.astro';
 import AgentLinks from '../components/AgentLinks.astro';
 import SiteLogo from '../components/SiteLogo.astro';
@@ -113,6 +114,8 @@ const edit = editHref(page.slug);
     </main>
     <AskPanel />
     <SearchDialog />
+    <Lightbox />
     <script src="../scripts/docs.ts"></script>
+    <script src="../scripts/lightbox.ts"></script>
   </body>
 </html>

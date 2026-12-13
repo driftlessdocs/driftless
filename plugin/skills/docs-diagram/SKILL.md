@@ -31,6 +31,7 @@ A Driftless site loads nothing from other hosts. So always use drawio-design's `
 7. Run drawio-design's `check_drawio.py` on the file. Then check that the file has no `fontSource=` key.
 8. Add it to the page with alt text that states what it shows:
    `<Diagram name="<name>" alt="..." caption="..." />`
+   Readers can click the diagram to open it larger, so a dense diagram can stay on the page. The enlarged view uses the same alt text and caption.
 9. Add `diagram: <name>` to the page's `visuals` in `docs/source-map.json`.
 10. Run `npm run check:diagrams -- --base <base branch>`. It fails if the file looks regenerated, or if the `.svg` was not exported again. Fix the cause.
 
