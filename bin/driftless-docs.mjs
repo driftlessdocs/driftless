@@ -4,7 +4,7 @@
 //
 //   driftless-docs init [folder]   create a site folder (in-app or a separate repo, detected from git)
 //                                  Without an install: npx github:driftlessdocs/driftless init docs-site
-//   The package installs from GitHub release tags (github:driftlessdocs/driftless#semver:^0.1.0).
+//   The package installs from GitHub release tags (github:driftlessdocs/driftless#semver:^0.2.0).
 //   driftless-docs dev | build | preview | check
 //   driftless-docs check:sources | check:drift [flags] | check:diagrams --base <ref> | diagrams | screenshots | clips | prose <files>
 import { execFileSync, spawnSync } from 'node:child_process';
