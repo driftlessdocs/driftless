@@ -1,5 +1,6 @@
-// Click to enlarge: diagrams, screenshots and Markdown images open in a dialog, fitted to the window.
-// Zoom shows the image larger, and the reader scrolls or drags to move around it.
+// Click to enlarge: diagrams, screenshots, Markdown images and videos open in a dialog, fitted to the window.
+// Zoom shows an image larger, and the reader scrolls or drags to move around it.
+// A video moves into the dialog and back, so it keeps playing from where it was. It is not reloaded.
 // Both layouts load this file. Pages stay readable if it does not load.
 
 export {}; // A module, so its names do not clash with docs.ts.
@@ -13,9 +14,12 @@ if (dialog && triggerTemplate) {
   const closeBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-close]')!;
   const zoomBtn = dialog.querySelector<HTMLButtonElement>('[data-lightbox-zoom]')!;
 
-  type Source = { kind: 'diagram' | 'shot' | 'image'; box: HTMLElement; alt: string; caption: string };
+  type Source = { kind: 'diagram' | 'shot' | 'image' | 'video'; box: HTMLElement; alt: string; caption: string };
   let item: HTMLElement | null = null;
-  let size = { w: 0, h: 0, upscale: true };
+  let size = { w: 0, h: 0, upscale: true, zoom: true };
+  // Videos in the dialog, and where each one goes back to.
+  let moved: { el: HTMLVideoElement; parent: Node; next: Node | null }[] = [];
+  let movedBox: HTMLElement | null = null;
   let zoomed = false;
   let returnTo: HTMLElement | null = null;
 
@@ -24,6 +28,10 @@ if (dialog && triggerTemplate) {
     if (vb && vb.width && vb.height) return { w: vb.width, h: vb.height };
     const r = svg.getBoundingClientRect();
     return { w: r.width || 800, h: r.height || 600 };
+  };
+  const videoSize = (v: HTMLVideoElement) => {
+    const r = v.getBoundingClientRect();
+    return { w: v.videoWidth || v.width || r.width || 1600, h: v.videoHeight || v.height || r.height || 900 };
   };
   const imgSize = (img: HTMLImageElement) => ({
     w: img.naturalWidth || img.width || 1600,
@@ -39,7 +47,7 @@ if (dialog && triggerTemplate) {
   };
   // Zoomed size: diagrams at twice the fitted size, raster images at their own pixels.
   const zoomScale = () => (size.upscale ? fitScale() * 2 : 1);
-  const canZoom = () => zoomScale() > fitScale() * 1.15;
+  const canZoom = () => size.zoom && zoomScale() > fitScale() * 1.15;
 
   const layout = (focus?: { x: number; y: number }) => {
     if (!item) return;
@@ -71,7 +79,18 @@ if (dialog && triggerTemplate) {
       wrap.setAttribute('role', 'img');
       wrap.setAttribute('aria-label', src.alt);
       wrap.append(copy);
-      size = { ...svgSize(svg), upscale: true };
+      size = { ...svgSize(svg), upscale: true, zoom: true };
+    } else if (src.kind === 'video') {
+      // Move the video itself: a copy would load again and start from the beginning. Moving it in one task
+      // does not pause it. Clips have a light and a dark video; both move, and the theme styles show one.
+      const videos = [...src.box.querySelectorAll('video')] as HTMLVideoElement[];
+      const shown = videos.find((v) => v.offsetParent !== null) ?? videos[0];
+      size = { ...videoSize(shown), upscale: true, zoom: false };
+      // Keep the page from jumping while the video is away.
+      movedBox = src.box;
+      movedBox.style.minHeight = `${movedBox.getBoundingClientRect().height}px`;
+      moved = videos.map((el) => ({ el, parent: el.parentNode!, next: el.nextSibling }));
+      wrap.append(...videos);
     } else {
       // Screenshots have a light and a dark image. Copy both: the theme styles show the right one.
       const imgs = [...src.box.querySelectorAll('img')] as HTMLImageElement[];
@@ -84,7 +103,7 @@ if (dialog && triggerTemplate) {
         wrap.append(copy);
       });
       const shown = imgs.find((i) => i.offsetParent !== null) ?? imgs[0];
-      size = { ...imgSize(shown), upscale: false };
+      size = { ...imgSize(shown), upscale: false, zoom: true };
     }
     return wrap;
   };
@@ -102,7 +121,21 @@ if (dialog && triggerTemplate) {
     layout();
   };
 
+  const putBack = () => {
+    // Last first: an earlier video may sit just before a later one.
+    [...moved].reverse().forEach(({ el, parent, next }) => parent.insertBefore(el, next));
+    moved = [];
+    if (movedBox) movedBox.style.minHeight = '';
+    movedBox = null;
+  };
+  // Esc in a video's native full screen leaves full screen only. The dialog stays open.
+  let fullscreenExit = 0;
+  document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement) fullscreenExit = performance.now(); });
+  dialog.addEventListener('cancel', (e) => {
+    if (document.fullscreenElement || performance.now() - fullscreenExit < 500) e.preventDefault();
+  });
   dialog.addEventListener('close', () => {
+    putBack();
     stage.replaceChildren();
     item = null;
     returnTo?.focus({ preventScroll: true });
@@ -163,7 +196,8 @@ if (dialog && triggerTemplate) {
     btn.addEventListener('click', (e) => { e.stopPropagation(); open(src(), btn); });
     box.addEventListener('click', (e) => {
       // Leave clicks on links and controls inside the box alone.
-      if ((e.target as Element).closest('a, button, input, select, textarea, summary')) return;
+      // A video with controls takes its own clicks (play, pause); its enlarge button opens it.
+      if ((e.target as Element).closest('a, button, input, select, textarea, summary, video[controls]')) return;
       open(src(), btn);
     });
     box.append(btn);
@@ -177,10 +211,28 @@ if (dialog && triggerTemplate) {
     attach(box, () => ({ kind: 'diagram', box, alt, caption: figCaption(box) }), 'Enlarge diagram');
   });
 
-  document.querySelectorAll<HTMLElement>('.shot:not(.clip) .shot-frame').forEach((box) => {
-    if (box.closest(skip) || !box.querySelector('img')) return;
+  document.querySelectorAll<HTMLElement>('.shot .shot-frame').forEach((box) => {
+    if (box.closest(skip)) return;
+    const video = box.querySelector('video');
+    if (video) {
+      const alt = video.getAttribute('aria-label') ?? '';
+      attach(box, () => ({ kind: 'video', box, alt, caption: figCaption(box) }), 'Enlarge video');
+      return;
+    }
+    if (!box.querySelector('img')) return;
     const alt = box.querySelector('img')!.alt;
     attach(box, () => ({ kind: 'shot', box, alt, caption: figCaption(box) }), 'Enlarge screenshot');
+  });
+
+  // Videos in a docs page outside a figure, such as a <video> in Markdown.
+  document.querySelectorAll<HTMLVideoElement>('.prose video').forEach((video) => {
+    if (video.closest(`${skip}, .figure, .zoomable`)) return;
+    const box = document.createElement('div');
+    box.className = 'zoomable-media';
+    video.replaceWith(box);
+    box.append(video);
+    const alt = video.getAttribute('aria-label') || video.title;
+    attach(box, () => ({ kind: 'video', box, alt, caption: video.title }), 'Enlarge video');
   });
 
   // Markdown images in a docs page. Small images, such as icons and badges, stay as they are.

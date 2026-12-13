@@ -19,7 +19,7 @@ Images must be repeatable, so every capture is defined in `driftless.config.ts` 
 2. If the app keeps its theme or demo mode in storage, set it in `capture.init`. If it needs a sign-in, do it once in `capture.setup` (it runs in Node) and pass the session to `init`. If the app has no demo data, write a seed script, and a mock server for any paid API it calls. The [Open WebUI example](https://openwebui.driftlessdocs.com/about/) uses both.
 3. Run `npm run screenshots -- <name>`. It writes `public/product/<name>-light.webp` and `-dark.webp`.
 4. Look at both images. Check that the control the page talks about is in view.
-5. Add it to the page: `<Screenshot name="<name>" alt="..." />`. Add `screenshot: <name>` to the page's `visuals` in the source map. Readers can click a screenshot to open it at full size. Clips do not open larger.
+5. Add it to the page: `<Screenshot name="<name>" alt="..." />`. Add `screenshot: <name>` to the page's `visuals` in the source map. Readers can click a screenshot to open it at full size. A clip or a video opens larger from its enlarge button, and keeps playing.
 
 ### Focus on one part of the product
 
