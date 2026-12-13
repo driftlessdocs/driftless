@@ -67,7 +67,8 @@
     "check:drift": "node scripts/check-drift.mjs",
     "check:diagrams": "node scripts/check-diagrams.mjs",
     "test:site": "node scripts/test-site.mjs",
-    "test:layouts": "node scripts/test-layouts.mjs"
+    "test:layouts": "node scripts/test-layouts.mjs",
+    "test:lightbox": "node scripts/test-lightbox.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",

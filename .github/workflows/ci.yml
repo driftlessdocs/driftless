@@ -18,6 +18,10 @@ jobs:
       - run: npm run build
       - name: Build the test site (multi-site build, landing page, theme settings)
         run: npm run test:site
+      - name: Test click to enlarge in a browser (open, close, focus, theme, zoom, links)
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:lightbox
       - name: Check that the built sites load nothing from other hosts (PRIVACY.md)
         run: |
           if grep -rEn '(@import url\("?|src="|url\()https?://' dist test/fixture/dist; then

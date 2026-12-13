@@ -1,10 +1,12 @@
 ---
 import LandingLayout from '@driftless/layouts/LandingLayout.astro';
 import { docsHomeHref } from '@driftless/lib/nav';
+import Diagram from '@driftless/components/mdx/Diagram.astro';
 ---
 <LandingLayout description="Test landing page.">
   <main id="content" data-fixture-landing>
     <h1>Fixture</h1>
     <a href={docsHomeHref}>Docs</a>
+    <Diagram name="docs-loop" alt="Fixture diagram on the landing page." />
   </main>
 </LandingLayout>
