@@ -55,6 +55,9 @@
   /* System fonts by default, so readers download nothing. theme.fonts in driftless.config.ts overrides these. */
   --font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* Page titles and section headings. theme.fonts.heading overrides these. */
+  --font-heading: var(--font);
+  --heading-weight: 600;
   --radius: 8px;
   --radius-sm: 6px;
   --header-h: 96px;

@@ -108,7 +108,8 @@ function init(target) {
     exclude: ['dist'],
     compilerOptions: { paths: { '@site/*': ['./*'], '@driftless/*': ['./node_modules/driftless-docs/src/*'] } },
   }, null, 2)}\n`);
-  writeFileSync(join(dir, '.gitignore'), ['node_modules', 'dist', '.astro', 'public/fonts', ''].join('\n'));
+  // Ignore only the Geist copies that the build makes. Font files that a site adds to public/fonts must be committed.
+  writeFileSync(join(dir, '.gitignore'), ['node_modules', 'dist', '.astro', 'public/fonts/Geist-Variable.woff2', 'public/fonts/GeistMono-Variable.woff2', 'public/fonts/OFL.txt', ''].join('\n'));
 
   console.log(`Created a Driftless site in ${relative(process.cwd(), dir) || '.'} (${inApp ? `in-app, inside ${top}` : 'separate docs repo'}).`);
   console.log(`Next: cd ${relative(process.cwd(), dir) || '.'} && npm install && npm run dev`);

@@ -141,6 +141,7 @@ One file, `driftless.config.ts`, holds the settings. The defaults are neutral: s
 ```ts
 theme: {
   fonts: 'system',                                 // or 'geist', or your own self-hosted files
+  // fonts: { sans: "'Inter'", heading: { family: "'Roboto Serif', serif", weight: 400 }, files: [...] },
   accent: { light: '#b45309', dark: '#f5a524' },   // buttons, links, selection
   diagramAccent: { light: '#b45309', dark: '#f5a524' },
 },
