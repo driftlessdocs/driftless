@@ -1,8 +1,8 @@
-// Builds the CSS for theme settings in driftless.config.ts: fonts, accent and diagram accent.
+// Builds the CSS for theme settings in driftless.config.ts: fonts, heading font, accent and diagram accent.
 // The defaults live in src/styles/tokens.css. This only adds overrides that a site sets.
 // @site is the site folder: the repo root, or DRIFTLESS_ROOT (see astro.config.mjs).
 import config from '@site/driftless.config';
-import type { FontFile } from './types';
+import type { FontFile, HeadingFont } from './types';
 
 const SYSTEM_SANS = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
 const SYSTEM_MONO = 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
@@ -21,9 +21,16 @@ export const fontFiles: FontFile[] =
 const fontFace = (f: FontFile) =>
   `@font-face{font-family:'${f.family}';src:url('${f.src}') format('${f.src.endsWith('.woff') ? 'woff' : 'woff2'}');font-weight:${f.weight ?? '100 900'};font-style:${f.style ?? 'normal'};font-display:swap}`;
 
+// Heading font, weight and tracking. The body font stays the fallback, so a missing file still shows text.
+function headingVars(h: string | HeadingFont | undefined): string {
+  if (!h) return '';
+  const { family, weight, letterSpacing } = typeof h === 'string' ? { family: h } as HeadingFont : h;
+  return `--font-heading:${family},var(--font);` + (weight != null ? `--heading-weight:${weight};` : '') + (letterSpacing ? `--heading-tracking:${letterSpacing};` : '');
+}
+
 function fontVars(): string {
   if (fonts === 'geist') return `--font:'Geist',${SYSTEM_SANS};--mono:'Geist Mono',${SYSTEM_MONO};`;
-  if (typeof fonts === 'object') return `--font:${fonts.sans},${SYSTEM_SANS};--mono:${fonts.mono ? `${fonts.mono},` : ''}${SYSTEM_MONO};`;
+  if (typeof fonts === 'object') return `--font:${fonts.sans},${SYSTEM_SANS};--mono:${fonts.mono ? `${fonts.mono},` : ''}${SYSTEM_MONO};` + headingVars(fonts.heading);
   return '';
 }
 

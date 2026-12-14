@@ -15,10 +15,11 @@ if (landing && !landing.includes("html[data-theme='dark']{--bg:#161e28")) proble
 
 const page = read('start/index.html');
 if (page && !page.includes('--primary:#0f766e')) problems.push('theme.accent is not applied on docs pages');
+if (page && !page.includes('--font-heading:Georgia, serif,var(--font);--heading-weight:500;--heading-tracking:-0.01em;')) problems.push('theme.fonts.heading is not applied on docs pages');
 if (page && !page.includes('class="logo" href="/"')) problems.push('the logo does not link to the landing page');
 if (page && !page.includes('data-driftless-theme-toggle')) problems.push('the docs header has no theme toggle');
 
-if (existsSync(`${dist}/fonts`)) problems.push('fonts were copied, but theme.fonts is "system"');
+if (existsSync(`${dist}/fonts`)) problems.push('fonts were copied, but theme.fonts is not "geist"');
 
 // The landing page must not load the docs styles, so docs class names cannot clash with its own.
 // Docs pages must still load them.

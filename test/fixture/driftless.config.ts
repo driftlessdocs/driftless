@@ -4,7 +4,8 @@ import type { DriftlessConfig } from '../../src/lib/types';
 
 const config: DriftlessConfig = {
   theme: {
-    fonts: 'system',
+    // Own font stacks with no files: the heading settings are tested, and no font files are copied.
+    fonts: { sans: 'system-ui', heading: { family: 'Georgia, serif', weight: 500, letterSpacing: '-0.01em' } },
     accent: { light: '#0f766e', dark: '#5ec4b6' },
     diagramAccent: { light: '#0f766e', dark: '#5ec4b6' },
     background: { light: '#f6f7ee', dark: '#161e28' },

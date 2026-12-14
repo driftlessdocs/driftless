@@ -103,6 +103,16 @@ export interface FontFile {
   style?: 'normal' | 'italic';
 }
 
+/** The font for page titles and section headings, for theme.fonts.heading. */
+export interface HeadingFont {
+  /** Font stack, for example "'Roboto Serif', Georgia, serif". The body font is the fallback. */
+  family: string;
+  /** CSS font-weight for headings. Defaults to 600. */
+  weight?: number | string;
+  /** CSS letter-spacing for headings, for example "-0.01em". Defaults to the built-in tracking for each level. */
+  letterSpacing?: string;
+}
+
 /** A colour for each theme, as hex or any CSS colour. */
 export interface ThemeColour {
   light: string;
@@ -119,8 +129,9 @@ export interface DriftlessConfig {
      * "system" (default): each reader's own platform fonts. Nothing to download.
      * "geist": Geist and Geist Mono, copied from the geist package and served from your site (about 140 KB).
      * An object: your own font stacks, with optional self-hosted files in public/.
+     * Set heading to give page titles and section headings their own font, for example a serif.
      */
-    fonts?: 'system' | 'geist' | { sans: string; mono?: string; files?: FontFile[] };
+    fonts?: 'system' | 'geist' | { sans: string; mono?: string; heading?: string | HeadingFont; files?: FontFile[] };
     /** Primary and accent colour. Hover, selection and border shades are mixed from it. */
     accent?: ThemeColour;
     /** Accent colour in diagrams (--d-accent). Defaults to the drawio-design skin accent. */
